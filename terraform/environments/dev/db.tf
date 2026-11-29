@@ -11,8 +11,8 @@ resource "aws_db_subnet_group" "main" {
 resource "aws_db_instance" "main" {
   identifier = "${var.project_name}-${var.environment}-mysql"
 
-  engine         = "mysql"
-  
+  engine = "mysql"
+
   instance_class = "db.t3.micro"
 
   allocated_storage     = 20

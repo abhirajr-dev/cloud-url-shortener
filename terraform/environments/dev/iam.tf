@@ -50,3 +50,30 @@ resource "aws_iam_role_policy" "s3_backup" {
     ]
   })
 }
+resource "aws_iam_role_policy" "ssm_db_password" {
+  name = "${var.project_name}-${var.environment}-ssm-db-password"
+  role = aws_iam_role.ec2.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "ssm:GetParameter"
+        ]
+        Resource = aws_ssm_parameter.db_password.arn
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["kms:Decrypt"]
+        Resource = "*"
+        Condition = {
+          StringEquals = {
+            "kms:ViaService" = "ssm.ap-south-1.amazonaws.com"
+          }
+        }
+      }
+    ]
+  })
+}
