@@ -1,0 +1,19 @@
+{
+    "name": "abhiraj/snaplink",
+    "description": "Premium URL Shortener Platform",
+    "type": "project",
+    "license": "proprietary",
+    "autoload": {
+        "psr-4": {
+            "Abhiraj\\Snaplink\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Abhiraj R",
+            "email": "abhiraj.r.dev@gmail.com"
+        }
+    ],
+    "minimum-stability": "stable",
+    "require": {}
+}

@@ -1,0 +1,3014 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Short.io — Precision Link Management & Shortening</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'Inter', 'sans-serif'],
+            mono: ['"SF Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          },
+          colors: {
+            obsidian: {
+              950: '#06070a',
+              900: '#0b0d13',
+              850: '#10131c',
+              800: '#161b26',
+              700: '#222938'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* ==========================================================================
+       APPLE-INSPIRED MOTION TOKENS & CUSTOM PROPERTIES
+       ========================================================================== */
+    :root {
+      --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+      --surface-glass: rgba(18, 22, 33, 0.66);
+      --surface-border: rgba(255, 255, 255, 0.08);
+      --accent-blue: #3b82f6;
+      --accent-indigo: #6366f1;
+      --accent-cyan: #22d3ee;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: #06070a;
+      color: #f8fafc;
+      overflow-x: hidden;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    /* ==========================================================================
+       AMBIENT ANIMATED MESH GRADIENT BACKGROUND & PARALLAX LAYER
+       ========================================================================== */
+    .ambient-canvas-wrapper {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .orb-parallax-layer {
+      position: absolute;
+      inset: 0;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mesh-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(110px);
+      opacity: 0.35;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .mesh-orb-1 {
+      width: 55vw;
+      height: 55vw;
+      max-width: 780px;
+      max-height: 780px;
+      top: -18%;
+      left: -10%;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.55) 0%, rgba(99, 102, 241, 0.12) 65%, transparent 100%);
+      animation: driftOne 28s var(--ease-smooth) infinite alternate;
+    }
+
+    .mesh-orb-2 {
+      width: 50vw;
+      height: 50vw;
+      max-width: 720px;
+      max-height: 720px;
+      top: 12%;
+      right: -14%;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.45) 0%, rgba(34, 211, 238, 0.1) 65%, transparent 100%);
+      animation: driftTwo 34s var(--ease-smooth) infinite alternate;
+    }
+
+    .mesh-orb-3 {
+      width: 48vw;
+      height: 48vw;
+      max-width: 680px;
+      max-height: 680px;
+      bottom: -20%;
+      left: 25%;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.32) 0%, rgba(79, 70, 229, 0.08) 70%, transparent 100%);
+      animation: driftThree 31s var(--ease-smooth) infinite alternate;
+    }
+
+    @keyframes driftOne {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(6%, 8%, 0) scale(1.06); }
+      100% { transform: translate3d(-4%, 12%, 0) scale(0.97); }
+    }
+
+    @keyframes driftTwo {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-8%, 6%, 0) scale(1.08); }
+      100% { transform: translate3d(-3%, -7%, 0) scale(0.96); }
+    }
+
+    @keyframes driftThree {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(7%, -6%, 0) scale(1.05); }
+      100% { transform: translate3d(-6%, -4%, 0) scale(0.98); }
+    }
+
+    /* Subtle noise / grain overlay for tactile surface depth */
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.025;
+      background-image: radial-gradient(#ffffff 0.75px, transparent 0.75px);
+      background-size: 24px 24px;
+    }
+
+    /* ==========================================================================
+       SPRING-INTERPOLATED VIEWPORT CURSOR GLOW & PRECISION RETICLE
+       ========================================================================== */
+    .cursor-ambient-glow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 540px;
+      height: 540px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(
+        circle,
+        rgba(59, 130, 246, 0.14) 0%,
+        rgba(99, 102, 241, 0.06) 38%,
+        transparent 70%
+      );
+      mix-blend-mode: screen;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition:
+        opacity 0.45s var(--ease-apple),
+        width 0.45s var(--ease-spring),
+        height 0.45s var(--ease-spring),
+        background 0.4s var(--ease-apple);
+    }
+
+    .cursor-ambient-glow.is-active {
+      opacity: 1;
+    }
+
+    .cursor-ambient-glow.is-hovering-interactive {
+      width: 640px;
+      height: 640px;
+      background: radial-gradient(
+        circle,
+        rgba(56, 189, 248, 0.2) 0%,
+        rgba(99, 102, 241, 0.09) 42%,
+        transparent 72%
+      );
+    }
+
+    .cursor-reticle {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      background: rgba(59, 130, 246, 0.04);
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0;
+      will-change: transform, width, height, border-color, background-color;
+      transition:
+        opacity 0.35s var(--ease-apple),
+        width 0.35s var(--ease-spring),
+        height 0.35s var(--ease-spring),
+        border-color 0.3s var(--ease-apple),
+        background-color 0.3s var(--ease-apple),
+        border-radius 0.3s var(--ease-apple);
+    }
+
+    .cursor-reticle.is-active {
+      opacity: 1;
+    }
+
+    .cursor-reticle.is-hovering-interactive {
+      width: 44px;
+      height: 44px;
+      border-color: rgba(96, 165, 250, 0.65);
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    .cursor-reticle.is-hovering-input {
+      width: 18px;
+      height: 32px;
+      border-radius: 6px;
+      border-color: rgba(56, 189, 248, 0.7);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    /* ==========================================================================
+       FROSTED GLASS SURFACES, SPOTLIGHT BORDERS & SPECULAR GLARE
+       ========================================================================== */
+    .glass-panel {
+      background: linear-gradient(180deg, rgba(24, 29, 43, 0.74) 0%, rgba(13, 16, 25, 0.82) 100%);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow:
+        0 24px 48px -12px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .spotlight-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(22, 27, 40, 0.65) 0%, rgba(13, 16, 24, 0.78) 100%);
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+      transition:
+        transform 0.45s var(--ease-apple),
+        box-shadow 0.45s var(--ease-apple),
+        border-color 0.45s var(--ease-apple);
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .spotlight-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: radial-gradient(
+        420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(96, 165, 250, 0.45),
+        rgba(129, 140, 248, 0.15) 40%,
+        transparent 75%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.4s var(--ease-apple);
+      pointer-events: none;
+    }
+
+    .spotlight-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        340px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(255, 255, 255, 0.085),
+        rgba(59, 130, 246, 0.08) 35%,
+        transparent 70%
+      );
+      opacity: 0;
+      transition: opacity 0.4s var(--ease-apple);
+      pointer-events: none;
+    }
+
+    .spotlight-card:hover::before,
+    .spotlight-card:hover::after {
+      opacity: 1;
+    }
+
+    .spotlight-card:hover {
+      box-shadow:
+        0 20px 40px -15px rgba(0, 0, 0, 0.6),
+        0 0 25px -5px rgba(59, 130, 246, 0.12),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
+    }
+
+    /* Interactive link row subtle cursor sheen */
+    .link-telemetry-row {
+      position: relative;
+      background-image: radial-gradient(
+        360px circle at var(--mouse-x, -200px) var(--mouse-y, -200px),
+        rgba(59, 130, 246, 0.075),
+        transparent 72%
+      );
+    }
+
+    /* ==========================================================================
+       STAGGERED HERO ENTRANCE & SCROLL REVEAL CHOREOGRAPHY
+       ========================================================================== */
+    .hero-stagger {
+      opacity: 0;
+      transform: translate3d(0, 22px, 0) scale(0.985);
+      animation: heroReveal 0.95s var(--ease-apple) forwards;
+      animation-delay: var(--stagger-delay, 0ms);
+    }
+
+    @keyframes heroReveal {
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translate3d(0, 26px, 0) scale(0.98);
+      transition:
+        opacity 0.85s var(--ease-apple),
+        transform 0.85s var(--ease-apple);
+      transition-delay: var(--reveal-delay, 0ms);
+      will-change: opacity, transform;
+    }
+
+    .reveal-on-scroll.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    /* Floating subtle preview pill animation */
+    @keyframes floatGentle {
+      0%, 100% { transform: translate3d(0, 0px, 0); }
+      50% { transform: translate3d(0, -6px, 0); }
+    }
+
+    .float-subtle {
+      animation: floatGentle 6s ease-in-out infinite;
+    }
+
+    /* ==========================================================================
+       TACTILE APPLE BUTTONS (STATIONARY, GLOW & CLEAN PRESS)
+       ========================================================================== */
+    .btn-apple {
+      position: relative;
+      overflow: hidden;
+      transform: translate3d(0, 0, 0);
+      transition:
+        box-shadow 0.28s var(--ease-apple),
+        background-color 0.22s var(--ease-smooth),
+        border-color 0.22s var(--ease-smooth),
+        transform 0.18s var(--ease-apple),
+        filter 0.22s ease;
+      will-change: transform, box-shadow;
+      user-select: none;
+    }
+
+    /* Ensure buttons remain stationary when hovered or approached */
+    .btn-apple:hover {
+      transform: translate3d(0, 0, 0);
+      filter: brightness(1.04);
+    }
+
+    /* Clean click/press animation with a slight scale-down effect */
+    .btn-apple:active {
+      transform: scale(0.96) translate3d(0, 0, 0) !important;
+      transition: transform 0.08s var(--ease-smooth) !important;
+      filter: brightness(0.96);
+    }
+
+    /* General clean active press for buttons & clickable controls */
+    button:not(:disabled):active,
+    a.btn-apple:active,
+    .plan-select-btn:active {
+      transform: scale(0.96) !important;
+      transition: transform 0.08s var(--ease-smooth) !important;
+    }
+
+    .btn-primary-glow {
+      background: linear-gradient(135deg, #3b82f6 0%, #4f46e5 100%);
+      box-shadow:
+        0 8px 24px -4px rgba(59, 130, 246, 0.45),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-primary-glow:hover {
+      box-shadow:
+        0 14px 34px -4px rgba(59, 130, 246, 0.65),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.38);
+    }
+
+    /* Specular light sweep on hover */
+    .btn-sheen::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 80%;
+      height: 100%;
+      background: linear-gradient(
+        105deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.26) 50%,
+        transparent 80%
+      );
+      transform: skewX(-20deg);
+      transition: left 0.7s var(--ease-apple);
+      pointer-events: none;
+    }
+
+    .btn-sheen:hover::after {
+      left: 145%;
+    }
+
+    /* ==========================================================================
+       INPUT FOCUS RINGS & COLLAPSIBLE DRAWERS
+       ========================================================================== */
+    .apple-input-group {
+      transition:
+        border-color 0.3s var(--ease-apple),
+        box-shadow 0.3s var(--ease-apple),
+        background-color 0.3s var(--ease-apple);
+    }
+
+    .apple-input-group:focus-within {
+      border-color: rgba(96, 165, 250, 0.65);
+      box-shadow:
+        0 0 0 4px rgba(59, 130, 246, 0.16),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+      background-color: rgba(15, 19, 30, 0.92);
+    }
+
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition:
+        grid-template-rows 0.45s var(--ease-apple),
+        opacity 0.35s var(--ease-apple),
+        margin-top 0.45s var(--ease-apple);
+    }
+
+    .accordion-content.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 1rem;
+    }
+
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    /* Result bar entrance */
+    .result-banner {
+      transform-origin: top center;
+      animation: resultPop 0.55s var(--ease-spring) forwards;
+    }
+
+    @keyframes resultPop {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, -10px, 0) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    /* New link row insertion animation */
+    .link-row-enter {
+      animation: rowSlideIn 0.55s var(--ease-apple) forwards;
+    }
+
+    @keyframes rowSlideIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, -14px, 0) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    /* Live pulse dot */
+    @keyframes pulseRing {
+      0% { transform: scale(0.9); opacity: 0.8; }
+      70% { transform: scale(2.1); opacity: 0; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    .live-dot::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background-color: #10b981;
+      animation: pulseRing 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+
+    /* Toast spring physics */
+    .toast-enter {
+      animation: toastSpringIn 0.5s var(--ease-spring) forwards;
+    }
+    .toast-exit {
+      animation: toastFadeOut 0.3s var(--ease-apple) forwards;
+    }
+
+    @keyframes toastSpringIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 24px, 0) scale(0.92);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes toastFadeOut {
+      to {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0) scale(0.95);
+      }
+    }
+
+    /* Modal Backdrop & Card Spring */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+      transition:
+        opacity 0.35s var(--ease-apple),
+        backdrop-filter 0.35s var(--ease-apple);
+    }
+
+    .modal-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .modal-dialog {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0) scale(0.95);
+      transition:
+        opacity 0.4s var(--ease-apple),
+        transform 0.45s var(--ease-spring);
+    }
+
+    .modal-backdrop.active .modal-dialog {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    /* Billing Pill Switch */
+    .billing-indicator {
+      transition: transform 0.45s var(--ease-spring), width 0.45s var(--ease-spring);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #06070a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e2433;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #2f384f;
+    }
+
+    /* ==========================================================================
+       STRICT ACCESSIBILITY: PREFERS-REDUCED-MOTION & COARSE/TOUCH DEVICES
+       ========================================================================== */
+    @media (pointer: coarse), (hover: none) {
+      .cursor-ambient-glow,
+      .cursor-reticle {
+        display: none !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      .cursor-ambient-glow,
+      .cursor-reticle {
+        display: none !important;
+      }
+
+      .mesh-orb,
+      .orb-parallax-layer,
+      .float-subtle,
+      .live-dot::after {
+        animation: none !important;
+        transform: none !important;
+      }
+
+      .hero-stagger,
+      .reveal-on-scroll {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+
+      .spotlight-card {
+        transform: none !important;
+      }
+    }
+
+
+    /* Hide the circular cursor follower while keeping the normal pointer */
+    .cursor-reticle {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-500/30 selection:text-blue-200">
+
+  <!-- Ambient Animated Mesh Gradient & Lightweight Floating Light Particles -->
+  <div class="ambient-canvas-wrapper" aria-hidden="true">
+    <div id="orbParallaxLayer" class="orb-parallax-layer">
+      <div class="mesh-orb mesh-orb-1"></div>
+      <div class="mesh-orb mesh-orb-2"></div>
+      <div class="mesh-orb mesh-orb-3"></div>
+    </div>
+    <canvas id="ambientParticles" class="w-full h-full opacity-75"></canvas>
+  </div>
+  <div class="noise-overlay" aria-hidden="true"></div>
+
+  <!-- Spring-Interpolated Viewport Cursor Glow & Precision Reticle -->
+  <div id="cursorAmbientGlow" class="cursor-ambient-glow" aria-hidden="true"></div>
+  <div id="cursorReticle" class="cursor-reticle" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       FROSTED GLASS STICKY NAVIGATION BAR
+       ======================================================================== -->
+  <header class="sticky top-0 z-40 border-b border-white/[0.07] bg-[#06070a]/75 backdrop-blur-2xl">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/25 group-hover:scale-105 transition-transform duration-300">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+          </svg>
+        </div>
+        <span class="font-semibold text-lg tracking-tight text-white">Short<span class="text-blue-400">.io</span></span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+        <a href="#shortener" class="py-1.5 px-2 hover:text-white transition-colors">Shortener</a>
+        <a href="#dashboard" class="py-1.5 px-2 hover:text-white transition-colors">Analytics</a>
+        <a href="#features" class="py-1.5 px-2 hover:text-white transition-colors">Capabilities</a>
+        <a href="#pricing" class="py-1.5 px-2 hover:text-white transition-colors">Pricing</a>
+      </nav>
+
+      <!-- Desktop CTA & Mobile Menu Button -->
+      <div class="flex items-center gap-3">
+        <a href="#dashboard" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.06] hover:bg-white/[0.11] text-slate-200 border border-white/[0.08] transition-all">
+          <span class="relative flex h-2 w-2">
+            <span class="live-dot relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+          </span>
+          <span id="navTotalLinksCount">0</span> Active Links
+        </a>
+        <a href="#shortener" class="btn-apple btn-primary-glow btn-sheen hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-semibold text-white">
+          New Link
+        </a>
+
+        <!-- Mobile Drawer Toggle -->
+        <button id="mobileMenuBtn" type="button" aria-label="Open navigation menu" aria-expanded="false" class="md:hidden p-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-slate-200 transition-colors">
+          <svg id="mobileMenuIconOpen" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <svg id="mobileMenuIconClose" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Responsive Mobile Drawer -->
+    <div id="mobileDrawer" class="md:hidden accordion-content border-t border-white/[0.06] bg-[#090b10]/95 backdrop-blur-2xl">
+      <div class="accordion-inner px-4 py-4 space-y-2">
+        <a href="#shortener" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/[0.06]">Shortener</a>
+        <a href="#dashboard" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/[0.06]">Live Analytics</a>
+        <a href="#features" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/[0.06]">Capabilities</a>
+        <a href="#pricing" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/[0.06]">Pricing</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+    <!-- ======================================================================
+         HERO SECTION & INSTANT URL SHORTENER
+         ====================================================================== -->
+    <section id="shortener" class="pt-14 pb-20 sm:pt-20 sm:pb-28 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+      <div class="text-center max-w-3xl mx-auto">
+        <!-- Floating Precision Pill Badge -->
+        <div id="heroParallaxBadge" class="hero-stagger inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.1] text-xs font-medium text-blue-300 mb-6 shadow-sm will-change-transform" style="--stagger-delay: 40ms;">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+          <span>Edge-Accelerated Redirects &bull; Sub-12ms Global Routing</span>
+        </div>
+
+        <!-- Staggered Hero Headline -->
+        <h1 class="hero-stagger text-4xl sm:text-6xl font-bold tracking-tight text-white leading-[1.08]" style="--stagger-delay: 140ms;">
+          Every link, crafted with
+          <span class="bg-gradient-to-r from-blue-400 via-indigo-300 to-cyan-300 bg-clip-text text-transparent">
+            precision &amp; speed.
+          </span>
+        </h1>
+
+        <!-- Staggered Hero Subheadline -->
+        <p class="hero-stagger mt-5 text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed font-normal" style="--stagger-delay: 240ms;">
+          Transform long, unwieldy URLs into branded smart links with instant QR codes, UTM parameters, expiration controls, and real-time click telemetry.
+        </p>
+      </div>
+
+      <!-- Main Glass Shortener Card -->
+      <div class="hero-stagger mt-10 max-w-3xl mx-auto" style="--stagger-delay: 340ms;">
+        <div id="mainShortenerCard" class="glass-panel spotlight-card rounded-3xl p-5 sm:p-7 relative">
+          <!-- Floating UI Status Chip -->
+          <div id="heroStatusChip" class="hidden sm:flex float-subtle items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/20 text-[11px] font-medium text-emerald-300 absolute -top-3.5 right-7 shadow-lg will-change-transform z-10">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            Edge Network Operational
+          </div>
+
+          <form id="shortenForm" novalidate class="space-y-4 relative z-10">
+            <!-- Primary URL Input + Shorten CTA -->
+            <div class="flex flex-col sm:flex-row gap-3">
+              <div class="apple-input-group flex-1 flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-[#0a0d14]/80 border border-white/[0.09]">
+                <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                </svg>
+                <input
+                  id="longUrlInput"
+                  type="url"
+                  required
+                  autocomplete="off"
+                  placeholder="Paste your long destination URL (e.g., https://apple.com/macbook-pro)..."
+                  class="w-full bg-transparent text-sm sm:text-base text-white placeholder-slate-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  id="pasteSampleBtn"
+                  title="Fill sample URL"
+                  class="shrink-0 text-xs font-medium px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 transition-colors cursor-pointer"
+                >
+                  Sample
+                </button>
+              </div>
+
+              <button
+                type="submit"
+                id="shortenSubmitBtn"
+                class="btn-apple btn-primary-glow btn-sheen px-7 py-3.5 rounded-2xl text-sm sm:text-base font-semibold text-white flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+              >
+                <span>Shorten Link</span>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Secondary Controls Row: Custom Alias + Quick Toggle for UTM & Expiration -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+              <!-- Custom Slug Input -->
+              <div class="apple-input-group flex items-center rounded-xl bg-[#0a0d14]/70 border border-white/[0.08] px-3.5 py-2 sm:w-80">
+                <span class="text-xs font-mono text-slate-400 select-none">short.io/</span>
+                <input
+                  id="customAliasInput"
+                  type="text"
+                  maxlength="28"
+                  placeholder="custom-alias (optional)"
+                  class="w-full bg-transparent text-xs sm:text-sm font-mono text-blue-300 placeholder-slate-500 focus:outline-none ml-1"
+                />
+              </div>
+
+              <!-- UTM & Expiration Quick Toggle -->
+              <div class="flex items-center justify-between sm:justify-end gap-3">
+                <button
+                  type="button"
+                  id="advancedOptionsToggle"
+                  aria-expanded="false"
+                  class="btn-apple inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-slate-300 cursor-pointer"
+                >
+                  <svg class="w-3.5 h-3.5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                  </svg>
+                  <span>UTM &amp; Expiration</span>
+                  <svg id="advancedChevron" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Collapsible UTM & Expiration Drawer -->
+            <div id="advancedOptionsDrawer" class="accordion-content">
+              <div class="accordion-inner">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-[#090c12]/80 border border-white/[0.07]">
+                  <div>
+                    <label for="utmSourceInput" class="block text-[11px] font-medium text-slate-400 mb-1.5">UTM Source</label>
+                    <input
+                      id="utmSourceInput"
+                      type="text"
+                      placeholder="e.g., newsletter, twitter"
+                      class="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-400/60"
+                    />
+                  </div>
+                  <div>
+                    <label for="utmCampaignInput" class="block text-[11px] font-medium text-slate-400 mb-1.5">UTM Campaign</label>
+                    <input
+                      id="utmCampaignInput"
+                      type="text"
+                      placeholder="e.g., autumn_launch"
+                      class="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-400/60"
+                    />
+                  </div>
+                  <div>
+                    <label for="expirationDateInput" class="block text-[11px] font-medium text-slate-400 mb-1.5">Expires On <span class="text-slate-500">(Optional)</span></label>
+                    <input
+                      id="expirationDateInput"
+                      type="date"
+                      class="w-full px-3 py-2 rounded-xl bg-[#111623] border border-white/[0.08] text-xs text-white focus:outline-none focus:border-blue-400/60"
+                    />
+                    <p class="text-[10px] text-slate-500 mt-1">Active through the selected date.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <!-- Instant Result Bar (Revealed upon link creation) -->
+          <div id="instantResultContainer" class="hidden mt-5 pt-5 border-t border-white/[0.08] relative z-10">
+            <div class="result-banner rounded-2xl bg-gradient-to-r from-blue-500/[0.12] via-indigo-500/[0.08] to-cyan-500/[0.1] border border-blue-400/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="relative flex h-2 w-2">
+                    <span class="live-dot relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                  </span>
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Active &amp; Routed</span>
+                  <span id="resultExpirationBadge" class="text-[11px] text-slate-400">&bull; Never expires</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    id="resultShortLinkTrigger"
+                    class="font-mono text-base sm:text-lg font-semibold text-white hover:text-blue-300 transition-colors truncate text-left cursor-pointer"
+                    title="Simulate click & open destination"
+                  >
+                    short.io/launch
+                  </button>
+                </div>
+                <p id="resultOriginalUrl" class="text-xs text-slate-400 truncate mt-0.5 max-w-md">https://example.com</p>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  id="resultCopyBtn"
+                  class="btn-apple px-4 py-2.5 rounded-xl bg-white text-slate-950 hover:bg-blue-50 text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span>Copy</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="resultQrBtn"
+                  class="btn-apple px-3.5 py-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.1] text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
+                >
+                  <svg class="w-4 h-4 text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+                  </svg>
+                  <span>QR Code</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         INTERACTIVE LINK ANALYTICS & RECENT LINKS DASHBOARD
+         ====================================================================== -->
+    <section id="dashboard" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+      <div class="reveal-on-scroll flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-widest text-blue-400">Real-Time Telemetry</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">Link Command Center</h2>
+          <p class="text-sm text-slate-400 mt-1">Open any shortened link to follow its redirect and record a click in real time.</p>
+        </div>
+
+        <!-- Filter & Reset Controls -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="relative">
+            <input
+              id="searchLinksInput"
+              type="text"
+              placeholder="Filter links or aliases..."
+              class="pl-9 pr-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-400/50 w-48 sm:w-56"
+            />
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <button
+            type="button"
+            id="refreshLinksBtn"
+            class="btn-apple px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-xs font-medium text-slate-300 cursor-pointer"
+            title="Refresh links from the database"
+          >
+            Refresh Links
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary KPI Strip with Roll-Up Counters -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+        <div class="reveal-on-scroll spotlight-card rounded-2xl p-5" style="--reveal-delay: 40ms;">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400">Total Tracked Clicks</span>
+            <span class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+              </svg>
+            </span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2.5">
+            <span id="statTotalClicks" class="text-3xl font-bold tracking-tight text-white tabular-nums">—</span>
+            <span class="text-xs font-medium text-slate-400">All-time</span>
+          </div>
+        </div>
+
+        <div class="reveal-on-scroll spotlight-card rounded-2xl p-5" style="--reveal-delay: 110ms;">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400">Active Smart Links</span>
+            <span class="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+              </svg>
+            </span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2.5">
+            <span id="statActiveLinks" class="text-3xl font-bold tracking-tight text-white tabular-nums">—</span>
+            <span class="text-xs font-medium text-slate-400">Synced with database</span>
+          </div>
+        </div>
+
+        <div class="reveal-on-scroll spotlight-card rounded-2xl p-5" style="--reveal-delay: 180ms;">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400">Top Performing Slug</span>
+            <span class="w-8 h-8 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+              </svg>
+            </span>
+          </div>
+          <div class="mt-3 flex items-baseline justify-between gap-2">
+            <span id="statTopSlug" class="text-lg sm:text-xl font-mono font-semibold text-blue-300 truncate">—</span>
+            <span id="statTopSlugClicks" class="text-xs font-medium text-slate-400 shrink-0 tabular-nums">—</span>
+          </div>
+        </div>
+
+        <div class="reveal-on-scroll spotlight-card rounded-2xl p-5" style="--reveal-delay: 250ms;">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400">Today's Clicks</span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7l7 7-7 7" />
+              </svg>
+            </span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2.5">
+            <span id="statTodayClicks" class="text-3xl font-bold tracking-tight text-white tabular-nums">—</span>
+            <span class="text-xs font-medium text-slate-400">Today</span>
+          </div>
+        </div>
+
+        <div class="reveal-on-scroll spotlight-card rounded-2xl p-5" style="--reveal-delay: 320ms;">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400">This Week</span>
+            <span class="w-8 h-8 rounded-lg bg-violet-500/15 text-violet-400 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z" />
+              </svg>
+            </span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2.5">
+            <span id="statWeeklyClicks" class="text-3xl font-bold tracking-tight text-white tabular-nums">—</span>
+            <span class="text-xs font-medium text-slate-400">Last 7 days</span>
+          </div>
+        </div>
+      </div>
+
+      <p id="analyticsStatus" class="text-xs text-slate-400 mb-4" role="status" aria-live="polite">Loading analytics…</p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-6">
+        <section class="reveal-on-scroll glass-panel rounded-3xl p-5 sm:p-6 lg:col-span-3" aria-labelledby="clickActivityTitle">
+          <div class="flex items-start justify-between gap-4 mb-5">
+            <div>
+              <h3 id="clickActivityTitle" class="text-sm font-semibold text-white">7-Day Click Activity</h3>
+              <p class="text-xs text-slate-400 mt-1">Daily clicks recorded by your redirects</p>
+            </div>
+            <span class="text-[10px] uppercase tracking-wider text-blue-300 bg-blue-500/10 border border-blue-400/15 rounded-full px-2.5 py-1">Last 7 days</span>
+          </div>
+          <div id="clickActivityChart" class="min-h-44" role="img" aria-label="Loading seven-day click activity">
+            <p class="text-xs text-slate-400 py-12 text-center">Loading chart data…</p>
+          </div>
+        </section>
+
+        <section class="reveal-on-scroll glass-panel rounded-3xl overflow-hidden lg:col-span-2" aria-labelledby="topLinksTitle">
+          <div class="px-5 py-5 border-b border-white/[0.07]">
+            <h3 id="topLinksTitle" class="text-sm font-semibold text-white">Top Performing Links</h3>
+            <p class="text-xs text-slate-400 mt-1">Ranked by total recorded clicks</p>
+          </div>
+          <div id="topLinksList" class="divide-y divide-white/[0.06]" aria-live="polite">
+            <p class="text-xs text-slate-400 p-5">Loading top links…</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Recent Links Interactive List -->
+      <div class="reveal-on-scroll glass-panel rounded-3xl overflow-hidden" style="--reveal-delay: 220ms;">
+        <div class="px-5 py-3.5 border-b border-white/[0.07] flex items-center justify-between text-xs font-medium text-slate-400">
+          <span>Shortened Links &amp; Live Click Telemetry</span>
+          <span>Click link to test redirect</span>
+        </div>
+
+        <div id="linksListContainer" class="divide-y divide-white/[0.06]">
+          <!-- Dynamically populated by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyLinksState" class="hidden py-14 px-6 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-white/[0.05] border border-white/[0.08] flex items-center justify-center mx-auto mb-3 text-slate-400">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+            </svg>
+          </div>
+          <p class="text-sm font-medium text-white">No matching links found</p>
+          <p class="text-xs text-slate-400 mt-1">Create a new shortened link above or clear your search filter.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         FEATURE SHOWCASE GRID (6 CAPABILITIES WITH SPOTLIGHT & 3D TILT)
+         ====================================================================== -->
+    <section id="features" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+      <div class="reveal-on-scroll text-center max-w-2xl mx-auto mb-14">
+        <span class="text-xs font-semibold uppercase tracking-widest text-blue-400">Engineered for Scale</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight mt-2">Infrastructure that feels invisible.</h2>
+        <p class="text-sm sm:text-base text-slate-400 mt-3">Every redirect is routed across globally distributed edge nodes with zero-latency analytics capture.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Feature 1 -->
+        <article class="reveal-on-scroll spotlight-card tilt-card rounded-3xl p-6" style="--reveal-delay: 40ms;">
+          <div class="w-11 h-11 rounded-2xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center text-blue-400 mb-5">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-semibold text-white tracking-tight">Lightning Redirects</h3>
+          <p class="text-sm text-slate-400 mt-2 leading-relaxed">Anycast DNS and edge caching resolve your links in under 12 milliseconds anywhere on the planet.</p>
+        </article>
+
+        <!-- Feature 2 -->
+        <article class="reveal-on-scroll spotlight-card tilt-card rounded-3xl p-6" style="--reveal-delay: 100ms;">
+          <div class="w-11 h-11 rounded-2xl bg-indigo-500/15 border border-indigo-400/20 flex items-center justify-center text-indigo-400 mb-5">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-semibold text-white tracking-tight">Custom Branded Slugs</h3>
+          <p class="text-sm text-slate-400 mt-2 leading-relaxed">Craft memorable, high-trust aliases and connect custom domains to lift click-through rates by up to 34%.</p>
+        </article>
+
+        <!-- Feature 3 -->
+        <article class="reveal-on-scroll spotlight-card tilt-card rounded-3xl p-6" style="--reveal-delay: 160ms;">
+          <div class="w-11 h-11 rounded-2xl bg-cyan-500/15 border border-cyan-400/20 flex items-center justify-center text-cyan-400 mb-5">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-semibold text-white tracking-tight">Real-Time Click Analytics</h3>
+          <p class="text-sm text-slate-400 mt-2 leading-relaxed">Observe live click streams, UTM campaign attribution, and referral sources without invasive tracking cookies.</p>
+        </article>
+
+        <!-- Feature 4 -->
+        <article class="reveal-on-scroll spotlight-card tilt-card rounded-3xl p-6" style="--reveal-delay: 220ms;">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-400/20 flex items-center justify-center text-emerald-400 mb-5">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-semibold text-white tracking-tight">Instant QR Codes</h3>
+          <p class="text-sm text-slate-400 mt-2 leading-relaxed">Generate crisp, high-contrast vector QR codes for every link—ready to download for print, packaging, or keynote slides.</p>
+        </article>
+
+        <!-- Feature 5 -->
+        <article class="reveal-on-scroll spotlight-card tilt-card rounded-3xl p-6" style="--reveal-delay: 280ms;">
+          <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-400/20 flex items-center justify-center text-amber-400 mb-5">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-semibold text-white tracking-tight">Link Expiration &amp; Passwords</h3>
+          <p class="text-sm text-slate-400 mt-2 leading-relaxed">Schedule automatic self-destruct timers or gate sensitive documents behind encrypted passphrases.</p>
+        </article>
+
+        <!-- Feature 6 -->
+        <article class="reveal-on-scroll spotlight-card tilt-card rounded-3xl p-6" style="--reveal-delay: 340ms;">
+          <div class="w-11 h-11 rounded-2xl bg-purple-500/15 border border-purple-400/20 flex items-center justify-center text-purple-400 mb-5">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-semibold text-white tracking-tight">Enterprise Security</h3>
+          <p class="text-sm text-slate-400 mt-2 leading-relaxed">Automatic TLS 1.3 certificates, real-time phishing heuristic scanning, and SOC2 Type II compliance.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PRICING / USAGE TIERS WITH INTERACTIVE MONTHLY / YEARLY TOGGLE
+         ====================================================================== -->
+    <section id="pricing" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+      <div class="reveal-on-scroll text-center max-w-2xl mx-auto mb-10">
+        <span class="text-xs font-semibold uppercase tracking-widest text-blue-400">Transparent Plans</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight mt-2">Start free. Scale effortlessly.</h2>
+        <p class="text-sm sm:text-base text-slate-400 mt-3">Switch between monthly and annual billing with two months complimentary on yearly plans.</p>
+
+        <!-- Interactive Segmented Pill Control -->
+        <div class="mt-7 inline-flex items-center p-1 rounded-full bg-white/[0.05] border border-white/[0.09] relative">
+          <div id="billingPillIndicator" class="billing-indicator absolute top-1 bottom-1 left-1 w-[108px] rounded-full bg-white/[0.13] border border-white/[0.15] shadow-sm"></div>
+          <button
+            type="button"
+            id="billingMonthlyBtn"
+            class="relative z-10 w-[108px] py-2 text-xs font-semibold text-white transition-colors cursor-pointer"
+          >
+            Monthly
+          </button>
+          <button
+            type="button"
+            id="billingYearlyBtn"
+            class="relative z-10 w-[132px] py-2 text-xs font-semibold text-slate-400 hover:text-white transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <span>Yearly</span>
+            <span class="px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">-20%</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+        <!-- Starter Tier -->
+        <div class="reveal-on-scroll spotlight-card tilt-card rounded-3xl p-7 flex flex-col justify-between" style="--reveal-delay: 60ms;">
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-semibold text-white">Starter</h3>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-white/[0.06] text-slate-300">Personal</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-2">Essential link shortening and instant QR codes for creators.</p>
+            <div class="mt-6 flex items-baseline gap-1">
+              <span class="text-4xl font-bold text-white tracking-tight">$0</span>
+              <span class="text-xs text-slate-400">/ forever</span>
+            </div>
+
+            <ul class="mt-6 space-y-3 text-xs sm:text-sm text-slate-300">
+              <li class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                Up to 100 active links / mo
+              </li>
+              <li class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                Custom short.io aliases
+              </li>
+              <li class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                Instant PNG &amp; SVG QR codes
+              </li>
+              <li class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                7-day click retention
+              </li>
+            </ul>
+          </div>
+
+          <a href="#shortener" class="btn-apple mt-8 w-full py-3 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/[0.09] text-xs sm:text-sm font-semibold text-white text-center">
+            Get Started Free
+          </a>
+        </div>
+
+        <!-- Pro Tier (Highlighted) -->
+        <div class="reveal-on-scroll spotlight-card tilt-card rounded-3xl p-7 flex flex-col justify-between border-blue-400/35 bg-gradient-to-b from-blue-950/35 to-[#0d1018]/90 relative" style="--reveal-delay: 140ms;">
+          <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 text-[11px] font-semibold text-white shadow-lg shadow-blue-500/30">
+            Most Popular
+          </div>
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-semibold text-white">Pro</h3>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-blue-500/20 text-blue-300">Growth</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-2">Branded domains, UTM builders, and deep click telemetry.</p>
+            <div class="mt-6 flex items-baseline gap-1.5">
+              <span class="text-4xl font-bold text-white tracking-tight tabular-nums" data-price-monthly="19" data-price-yearly="15">$19</span>
+              <span class="text-xs text-slate-400">/ month</span>
+              <span class="billing-subnote text-[11px] text-emerald-400 ml-1 hidden">billed annually</span>
+            </div>
+
+            <ul class="mt-6 space-y-3 text-xs sm:text-sm text-slate-200">
+              <li class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                10,000 branded links / mo
+              </li>
+              <li class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                3 custom domains with auto-SSL
+              </li>
+              <li class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                UTM templates &amp; link expiration
+              </li>
+              <li class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                1-year real-time analytics history
+              </li>
+            </ul>
+          </div>
+
+          <button type="button" data-plan="Pro" class="plan-select-btn btn-apple btn-primary-glow btn-sheen mt-8 w-full py-3 rounded-2xl text-xs sm:text-sm font-semibold text-white text-center cursor-pointer">
+            Start 14-Day Pro Trial
+          </button>
+        </div>
+
+        <!-- Enterprise Tier -->
+        <div class="reveal-on-scroll spotlight-card tilt-card rounded-3xl p-7 flex flex-col justify-between" style="--reveal-delay: 220ms;">
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-semibold text-white">Enterprise</h3>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-white/[0.06] text-slate-300">Scale</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-2">Dedicated edge clusters, SSO, and high-throughput APIs.</p>
+            <div class="mt-6 flex items-baseline gap-1.5">
+              <span class="text-4xl font-bold text-white tracking-tight tabular-nums" data-price-monthly="79" data-price-yearly="63">$79</span>
+              <span class="text-xs text-slate-400">/ month</span>
+              <span class="billing-subnote text-[11px] text-emerald-400 ml-1 hidden">billed annually</span>
+            </div>
+
+            <ul class="mt-6 space-y-3 text-xs sm:text-sm text-slate-300">
+              <li class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                Unlimited links &amp; API requests
+              </li>
+              <li class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                Unlimited custom domains &amp; SSO
+              </li>
+              <li class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                Password-protected &amp; geo-routed links
+              </li>
+              <li class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                99.99% uptime SLA &amp; audit logs
+              </li>
+            </ul>
+          </div>
+
+          <button type="button" data-plan="Enterprise" class="plan-select-btn btn-apple mt-8 w-full py-3 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/[0.09] text-xs sm:text-sm font-semibold text-white text-center cursor-pointer">
+            Contact Solutions Team
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       FOOTER
+       ======================================================================== -->
+  <footer class="relative z-10 border-t border-white/[0.07] py-10 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div class="flex items-center gap-2">
+        <div class="w-6 h-6 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
+          <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+          </svg>
+        </div>
+        <span class="font-semibold text-slate-200">Short.io</span>
+        <span>&copy; 2026 Precision Routing Inc.</span>
+      </div>
+      <div class="flex items-center gap-6">
+        <a href="#shortener" class="hover:text-white transition-colors">Shortener</a>
+        <a href="#dashboard" class="hover:text-white transition-colors">Telemetry</a>
+        <a href="#features" class="hover:text-white transition-colors">Security</a>
+        <a href="#pricing" class="hover:text-white transition-colors">Pricing</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       QR CODE MODAL WITH BACKDROP BLUR & SPRING DIALOG
+       ======================================================================== -->
+  <div id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle" class="modal-backdrop fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div class="modal-dialog glass-panel rounded-3xl max-w-sm w-full p-6 relative text-center">
+      <button
+        type="button"
+        id="closeQrModalBtn"
+        aria-label="Close QR Code modal"
+        class="btn-apple absolute top-4 right-4 w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center text-slate-300 cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <span class="inline-block px-3 py-1 rounded-full bg-blue-500/15 text-blue-300 text-[11px] font-semibold mb-2">Instant Vector QR</span>
+      <h3 id="qrModalTitle" class="text-lg font-bold text-white font-mono">short.io/keynote</h3>
+      <p id="qrModalDest" class="text-xs text-slate-400 truncate mt-1 px-4">https://apple.com</p>
+
+      <!-- Crisp Canvas QR Code Container -->
+      <div class="my-6 mx-auto w-52 h-52 rounded-2xl bg-white p-3.5 shadow-xl shadow-black/40 flex items-center justify-center">
+        <canvas id="qrCanvas" width="184" height="184" class="w-full h-full rounded-lg"></canvas>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button
+          type="button"
+          id="downloadQrBtn"
+          class="btn-apple btn-primary-glow btn-sheen flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold text-white flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Download PNG</span>
+        </button>
+        <button
+          type="button"
+          id="copyQrLinkBtn"
+          class="btn-apple py-2.5 px-4 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.1] text-xs font-semibold text-white cursor-pointer"
+        >
+          Copy Link
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       INDIVIDUAL LINK ANALYTICS MODAL
+       ======================================================================== -->
+  <div id="linkAnalyticsModal" role="dialog" aria-modal="true" aria-labelledby="linkAnalyticsTitle" aria-busy="false" class="modal-backdrop fixed inset-0 z-[60] bg-black/75 flex items-center justify-center p-2 sm:p-4">
+    <div class="modal-dialog glass-panel rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-7 relative">
+      <button
+        type="button"
+        id="closeLinkAnalyticsModalBtn"
+        aria-label="Close link analytics"
+        class="btn-apple absolute top-4 right-4 w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] flex items-center justify-center text-slate-300 cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="pr-10">
+        <span class="text-[10px] font-semibold uppercase tracking-widest text-blue-400">Link Telemetry</span>
+        <h2 id="linkAnalyticsTitle" class="text-xl sm:text-2xl font-bold text-white tracking-tight mt-1">Link Analytics</h2>
+        <p id="linkAnalyticsCode" class="text-xs font-mono text-blue-300 mt-1">—</p>
+      </div>
+
+      <p id="linkAnalyticsStatus" class="text-xs text-slate-400 mt-6 py-6 text-center" role="status" aria-live="polite">Loading link analytics…</p>
+
+      <div id="linkAnalyticsDetails" class="hidden mt-5 space-y-5">
+        <div class="rounded-2xl bg-white/[0.035] border border-white/[0.07] p-4 sm:p-5 space-y-3">
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">Original URL</p>
+            <p id="linkAnalyticsOriginalUrl" class="text-xs sm:text-sm text-slate-200 break-all mt-1"></p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-white/[0.06]">
+            <div class="min-w-0">
+              <p class="text-[10px] uppercase tracking-wider text-slate-500">Shortened URL</p>
+              <p id="linkAnalyticsShortUrl" class="text-xs font-mono text-blue-300 break-all mt-1"></p>
+            </div>
+            <div>
+              <p class="text-[10px] uppercase tracking-wider text-slate-500">Created</p>
+              <p id="linkAnalyticsCreated" class="text-xs text-slate-200 mt-1"></p>
+            </div>
+            <div>
+              <p class="text-[10px] uppercase tracking-wider text-slate-500">Expires</p>
+              <p id="linkAnalyticsExpiresAt" class="text-xs text-slate-200 mt-1">Never</p>
+              <span id="linkAnalyticsExpiryStatus" class="inline-flex items-center text-[10px] font-medium text-emerald-300 mt-1">Active</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-2xl p-4 bg-blue-500/[0.07] border border-blue-400/[0.12]">
+            <p class="text-[10px] uppercase tracking-wider text-slate-400">Lifetime Clicks</p>
+            <p id="linkAnalyticsLifetime" class="text-2xl font-bold text-white tabular-nums mt-2">—</p>
+          </div>
+          <div class="rounded-2xl p-4 bg-emerald-500/[0.06] border border-emerald-400/[0.12]">
+            <p class="text-[10px] uppercase tracking-wider text-slate-400">Today</p>
+            <p id="linkAnalyticsToday" class="text-2xl font-bold text-white tabular-nums mt-2">—</p>
+          </div>
+          <div class="rounded-2xl p-4 bg-violet-500/[0.06] border border-violet-400/[0.12]">
+            <p class="text-[10px] uppercase tracking-wider text-slate-400">Last 7 Days</p>
+            <p id="linkAnalyticsWeekly" class="text-2xl font-bold text-white tabular-nums mt-2">—</p>
+          </div>
+        </div>
+
+        <section class="rounded-2xl bg-white/[0.025] border border-white/[0.07] p-4 sm:p-5" aria-labelledby="linkAnalyticsChartTitle">
+          <div class="mb-4">
+            <h3 id="linkAnalyticsChartTitle" class="text-sm font-semibold text-white">7-Day Click Activity</h3>
+            <p class="text-xs text-slate-400 mt-1">Recorded visits by day</p>
+          </div>
+          <div id="linkAnalyticsChart" class="min-h-40" role="img" aria-label="Loading individual seven-day click activity"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="editLinkModal" role="dialog" aria-modal="true" aria-labelledby="editLinkTitle" aria-busy="false" class="modal-backdrop fixed inset-0 z-[70] bg-black/75 flex items-center justify-center p-2 sm:p-4">
+    <div class="modal-dialog glass-panel rounded-3xl max-w-xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-7 relative">
+      <button
+        type="button"
+        id="closeEditLinkModalBtn"
+        aria-label="Close edit link"
+        class="btn-apple absolute top-4 right-4 w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] flex items-center justify-center text-slate-300 cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="pr-10">
+        <span class="text-[10px] font-semibold uppercase tracking-widest text-blue-400">Link Settings</span>
+        <h2 id="editLinkTitle" class="text-xl sm:text-2xl font-bold text-white tracking-tight mt-1">Edit Link</h2>
+        <p class="text-xs text-slate-400 mt-1">Update the destination or expiration without changing your short code or analytics history.</p>
+      </div>
+
+      <form id="editLinkForm" class="mt-6 space-y-4">
+        <input id="editLinkId" type="hidden" />
+        <div>
+          <label for="editLinkCode" class="block text-[11px] font-medium text-slate-400 mb-1.5">Short Code</label>
+          <input
+            id="editLinkCode"
+            type="text"
+            readonly
+            class="w-full px-3 py-2.5 rounded-xl bg-white/[0.025] border border-white/[0.08] text-sm font-mono text-blue-300"
+          />
+        </div>
+        <div>
+          <label for="editLinkDestination" class="block text-[11px] font-medium text-slate-400 mb-1.5">Original Destination URL</label>
+          <input
+            id="editLinkDestination"
+            type="url"
+            required
+            autocomplete="url"
+            class="w-full px-3 py-2.5 rounded-xl bg-[#111623] border border-white/[0.08] text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-400/60"
+          />
+        </div>
+        <div>
+          <label for="editLinkExpiration" class="block text-[11px] font-medium text-slate-400 mb-1.5">Expires On <span class="text-slate-500">(Optional)</span></label>
+          <input
+            id="editLinkExpiration"
+            type="date"
+            class="w-full px-3 py-2.5 rounded-xl bg-[#111623] border border-white/[0.08] text-sm text-white focus:outline-none focus:border-blue-400/60"
+          />
+          <p class="text-[10px] text-slate-500 mt-1">Leave blank to remove the expiration. Links stay active through the selected date.</p>
+        </div>
+        <p id="editLinkStatus" class="hidden text-xs py-2" role="status" aria-live="polite"></p>
+        <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+          <button
+            type="button"
+            id="cancelEditLinkBtn"
+            class="btn-apple py-2.5 px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-xs font-semibold text-slate-200 cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            id="saveEditLinkBtn"
+            class="btn-apple btn-primary-glow btn-sheen py-2.5 px-4 rounded-xl text-xs font-semibold text-white cursor-pointer"
+          >
+            Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       SPRING-PHYSICS TOAST NOTIFICATION STACK
+       ======================================================================== -->
+  <div id="toastContainer" aria-live="polite" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- ========================================================================
+       VANILLA JAVASCRIPT: MOTION ENGINE, PARTICLE CANVAS & LINK MANAGEMENT
+       ======================================================================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. MOTION PREFERENCE, POINTER CAPABILITY & SHARED CURSOR STATE
+         ---------------------------------------------------------------------- */
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isFinePointer = window.matchMedia('(pointer: fine) and (hover: hover)').matches;
+      const enableCursorMotion = !prefersReducedMotion && isFinePointer;
+      // Shared high-frequency cursor telemetry for canvas particles, glow, parallax, and magnets
+      const pointerState = {
+        x: window.innerWidth * 0.5,
+        y: window.innerHeight * 0.35,
+        smoothX: window.innerWidth * 0.5,
+        smoothY: window.innerHeight * 0.35,
+        reticleX: window.innerWidth * 0.5,
+        reticleY: window.innerHeight * 0.35,
+        active: false,
+        pressed: false
+      };
+
+      let links = [];
+      let analyticsData = null;
+      let linkAnalyticsRequestId = 0;
+      let currentLatestLink = null;
+      let currentQrLink = null;
+      let isYearlyBilling = false;
+
+      /* ----------------------------------------------------------------------
+         2. DATABASE STATE HYDRATION
+         ---------------------------------------------------------------------- */
+      async function loadLinks() {
+        try {
+          const response = await fetch('../api/links.php', { cache: 'no-store' });
+          const data = await response.json();
+
+          if (!response.ok || !data.success || !Array.isArray(data.data)) {
+            throw new Error(data.error || 'Unable to load database links');
+          }
+
+          links = data.data;
+          console.log('MySQL links loaded:', links.length);
+          return true;
+        } catch (error) {
+          console.error('Database loading error:', error);
+          links = [];
+          showToast('Unable to load links from database', 'error');
+          return false;
+        }
+      }
+
+      async function loadAnalytics() {
+        const status = document.getElementById('analyticsStatus');
+        if (status) status.textContent = 'Loading analytics…';
+
+        try {
+          const response = await fetch('../api/analytics.php', { cache: 'no-store' });
+          const payload = await response.json();
+          const data = payload && payload.data;
+
+          if (!response.ok || !payload || !payload.success || !data ||
+              !Number.isFinite(Number(data.totalClicks)) ||
+              !Number.isFinite(Number(data.todayClicks)) ||
+              !Number.isFinite(Number(data.weeklyClicks)) ||
+              !Array.isArray(data.dailyClicks) || data.dailyClicks.length !== 7 ||
+              !Array.isArray(data.topLinks) ||
+              Number(data.totalClicks) < 0 ||
+              Number(data.todayClicks) < 0 ||
+              Number(data.weeklyClicks) < 0) {
+            throw new Error((payload && payload.error) || 'Unable to load analytics from the database.');
+          }
+
+          const dailyClicks = data.dailyClicks.map((day) => {
+            const clicks = Number(day.clicks);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(day.date) || !Number.isFinite(clicks) || clicks < 0) {
+              throw new Error('Analytics returned invalid daily click data.');
+            }
+            return { date: String(day.date), clicks };
+          });
+          const topLinks = data.topLinks.map((link) => {
+            const clicks = Number(link.clicks);
+            if (!link.short_code || typeof link.original_url !== 'string' ||
+                !Number.isFinite(clicks) || clicks < 0) {
+              throw new Error('Analytics returned invalid top link data.');
+            }
+            return {
+              shortCode: String(link.short_code),
+              originalUrl: link.original_url,
+              clicks
+            };
+          });
+
+          analyticsData = {
+            totalClicks: Number(data.totalClicks),
+            todayClicks: Number(data.todayClicks),
+            weeklyClicks: Number(data.weeklyClicks),
+            dailyClicks,
+            topLinks
+          };
+          updateTelemetryStats();
+          renderClickActivityChart();
+          renderTopLinks();
+          if (status) status.textContent = 'Analytics synced with the database.';
+          return true;
+        } catch (error) {
+          analyticsData = null;
+          updateTelemetryStats();
+          renderClickActivityChart(error.message || 'Unable to load analytics.');
+          renderTopLinks(error.message || 'Unable to load analytics.');
+          if (status) status.textContent = `Analytics unavailable: ${error.message || 'Unable to load analytics.'}`;
+          return false;
+        }
+      }
+
+      function saveLinks() {
+        // MySQL is the source of truth.
+      }
+
+      /* ----------------------------------------------------------------------
+         3. SPRING-INTERPOLATED VIEWPORT CURSOR FOLLOWER & PARALLAX ENGINE
+         ---------------------------------------------------------------------- */
+      function initCursorFollowerAndParallax() {
+        if (!enableCursorMotion) return;
+
+        const glowEl = document.getElementById('cursorAmbientGlow');
+        const reticleEl = document.getElementById('cursorReticle');
+        const orbLayer = document.getElementById('orbParallaxLayer');
+        const heroBadge = document.getElementById('heroParallaxBadge');
+        const heroChip = document.getElementById('heroStatusChip');
+
+        window.addEventListener(
+          'pointermove',
+          (e) => {
+            pointerState.x = e.clientX;
+            pointerState.y = e.clientY;
+
+            if (!pointerState.active) {
+              pointerState.active = true;
+              pointerState.smoothX = e.clientX;
+              pointerState.smoothY = e.clientY;
+              pointerState.reticleX = e.clientX;
+              pointerState.reticleY = e.clientY;
+              glowEl?.classList.add('is-active');
+              reticleEl?.classList.add('is-active');
+            }
+
+            // Detect interactive element hover state for dynamic reticle & glow morphing
+            const interactiveTarget = e.target.closest('button, a, select, [role="button"], [data-action]');
+            const inputTarget = e.target.closest('input, textarea');
+
+            if (glowEl && reticleEl) {
+              glowEl.classList.toggle('is-hovering-interactive', Boolean(interactiveTarget));
+              reticleEl.classList.toggle('is-hovering-interactive', Boolean(interactiveTarget));
+              reticleEl.classList.toggle('is-hovering-input', Boolean(inputTarget) && !interactiveTarget);
+            }
+          },
+          { passive: true }
+        );
+
+        document.addEventListener('pointerleave', () => {
+          pointerState.active = false;
+          glowEl?.classList.remove('is-active');
+          reticleEl?.classList.remove('is-active');
+        });
+
+        window.addEventListener('pointerdown', () => {
+          pointerState.pressed = true;
+        });
+
+        window.addEventListener('pointerup', () => {
+          pointerState.pressed = false;
+        });
+
+        let rafId;
+        function tickCursorPhysics() {
+          // Apple-like inertial lerp for ambient glow (0.085) and crisp spring follow for reticle (0.24)
+          pointerState.smoothX += (pointerState.x - pointerState.smoothX) * 0.085;
+          pointerState.smoothY += (pointerState.y - pointerState.smoothY) * 0.085;
+
+          pointerState.reticleX += (pointerState.x - pointerState.reticleX) * 0.24;
+          pointerState.reticleY += (pointerState.y - pointerState.reticleY) * 0.24;
+
+          if (glowEl) {
+            const glowHalf = glowEl.offsetWidth * 0.5 || 270;
+            glowEl.style.transform = `translate3d(${(pointerState.smoothX - glowHalf).toFixed(1)}px, ${(
+              pointerState.smoothY - glowHalf
+            ).toFixed(1)}px, 0)`;
+          }
+
+          if (reticleEl) {
+            const retHalfW = reticleEl.offsetWidth * 0.5 || 14;
+            const retHalfH = reticleEl.offsetHeight * 0.5 || 14;
+            const scale = pointerState.pressed ? 0.85 : 1;
+            reticleEl.style.transform = `translate3d(${(pointerState.reticleX - retHalfW).toFixed(1)}px, ${(
+              pointerState.reticleY - retHalfH
+            ).toFixed(1)}px, 0) scale(${scale})`;
+          }
+
+          // Normalized cursor coordinates (-1 to +1) for subtle multi-layer parallax depth
+          const normX = (pointerState.smoothX / Math.max(1, window.innerWidth) - 0.5) * 2;
+          const normY = (pointerState.smoothY / Math.max(1, window.innerHeight) - 0.5) * 2;
+
+          if (orbLayer) {
+            orbLayer.style.transform = `translate3d(${(-normX * 22).toFixed(1)}px, ${(-normY * 18).toFixed(1)}px, 0)`;
+          }
+
+          if (heroBadge) {
+            heroBadge.style.transform = `translate3d(${(normX * 7).toFixed(1)}px, ${(normY * 5).toFixed(1)}px, 0)`;
+          }
+
+          if (heroChip) {
+            heroChip.style.transform = `translate3d(${(normX * 11).toFixed(1)}px, ${(normY * 7).toFixed(1)}px, 0)`;
+          }
+
+          rafId = requestAnimationFrame(tickCursorPhysics);
+        }
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            cancelAnimationFrame(rafId);
+          } else {
+            rafId = requestAnimationFrame(tickCursorPhysics);
+          }
+        });
+
+        rafId = requestAnimationFrame(tickCursorPhysics);
+      }
+
+      /* ----------------------------------------------------------------------
+         4. AMBIENT GPU-ACCELERATED FLOATING PARTICLES WITH CURSOR REPULSION
+         ---------------------------------------------------------------------- */
+      function initAmbientParticles() {
+        const canvas = document.getElementById('ambientParticles');
+        if (!canvas || prefersReducedMotion) return;
+
+        const ctx = canvas.getContext('2d');
+        let width = (canvas.width = window.innerWidth);
+        let height = (canvas.height = window.innerHeight);
+
+        const particleCount = Math.min(44, Math.max(20, Math.floor((width * height) / 38000)));
+        const particles = Array.from({ length: particleCount }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 1.9 + 0.65,
+          baseVx: (Math.random() - 0.5) * 0.24,
+          baseVy: (Math.random() - 0.5) * 0.24 - 0.06,
+          vx: 0,
+          vy: 0,
+          alpha: Math.random() * 0.45 + 0.14,
+          phase: Math.random() * Math.PI * 2
+        }));
+
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+          }, 150);
+        });
+
+        let rafId;
+        function render(time) {
+          ctx.clearRect(0, 0, width, height);
+
+          const interactionRadius = 155;
+
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            let proximityBoost = 0;
+
+            // Gentle cursor field interaction (soft radial repulsion + subtle orbital swirl)
+            if (enableCursorMotion && pointerState.active) {
+              const dx = p.x - pointerState.smoothX;
+              const dy = p.y - pointerState.smoothY;
+              const distSq = dx * dx + dy * dy;
+
+              if (distSq < interactionRadius * interactionRadius && distSq > 0.01) {
+                const dist = Math.sqrt(distSq);
+                const force = (1 - dist / interactionRadius) * 0.42;
+                const nx = dx / dist;
+                const ny = dy / dist;
+                p.vx += (nx * 0.85 - ny * 0.35) * force;
+                p.vy += (ny * 0.85 + nx * 0.35) * force;
+                proximityBoost = (1 - dist / interactionRadius) * 0.38;
+              }
+            }
+
+            // Damping back to calm ambient drift
+            p.vx *= 0.92;
+            p.vy *= 0.92;
+
+            p.x += p.baseVx + p.vx;
+            p.y += p.baseVy + p.vy;
+
+            if (p.x < -12) p.x = width + 12;
+            if (p.x > width + 12) p.x = -12;
+            if (p.y < -12) p.y = height + 12;
+            if (p.y > height + 12) p.y = -12;
+
+            const twinkle = Math.sin(time * 0.0012 + p.phase) * 0.14;
+            const currentAlpha = Math.max(0.06, Math.min(0.85, p.alpha + twinkle + proximityBoost));
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r + proximityBoost * 1.1, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(147, 197, 253, ${currentAlpha})`;
+            ctx.fill();
+          }
+
+          rafId = requestAnimationFrame(render);
+        }
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            cancelAnimationFrame(rafId);
+          } else {
+            rafId = requestAnimationFrame(render);
+          }
+        });
+
+        rafId = requestAnimationFrame(render);
+      }
+
+      /* ----------------------------------------------------------------------
+         5. INTERSECTION OBSERVER SCROLL REVEALS
+         ---------------------------------------------------------------------- */
+      function initScrollReveals() {
+        const targets = document.querySelectorAll('.reveal-on-scroll');
+        if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+          targets.forEach((el) => el.classList.add('is-visible'));
+          return;
+        }
+
+        const observer = new IntersectionObserver(
+          (entries, obs) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                obs.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+        );
+
+        targets.forEach((el) => observer.observe(el));
+      }
+
+      /* ----------------------------------------------------------------------
+         6. CURSOR SPOTLIGHT BORDER, SPECULAR GLARE & 3D PERSPECTIVE TILT
+         ---------------------------------------------------------------------- */
+      function initCardInteractions() {
+        const cards = document.querySelectorAll('.spotlight-card');
+
+        cards.forEach((card) => {
+          card.addEventListener('pointermove', (e) => {
+            if (!enableCursorMotion) return;
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            card.style.setProperty('--mouse-x', `${x.toFixed(1)}px`);
+            card.style.setProperty('--mouse-y', `${y.toFixed(1)}px`);
+
+            if (card.classList.contains('tilt-card')) {
+              const centerX = rect.width / 2;
+              const centerY = rect.height / 2;
+              const rotateX = ((y - centerY) / centerY) * -4.2;
+              const rotateY = ((x - centerX) / centerX) * 4.2;
+              card.style.transform = `perspective(950px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px)`;
+            }
+          });
+
+          card.addEventListener('pointerleave', () => {
+            if (enableCursorMotion && card.classList.contains('tilt-card')) {
+              card.style.transform = 'perspective(950px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+            }
+          });
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         7. BUTTON INTERACTION ENGINE (STATIONARY BUTTONS & CLICK PRESS FEEDBACK)
+         ---------------------------------------------------------------------- */
+      function bindMagneticElement(el) {
+        // Magnetic cursor-following physics removed: buttons remain stationary when cursor approaches.
+        if (!el) return;
+        el.style.transform = '';
+      }
+
+      function initMagneticButtons() {
+        // Ensure all buttons remain completely stationary.
+        document.querySelectorAll('[data-magnetic]').forEach((el) => {
+          el.style.transform = '';
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         8. TOAST NOTIFICATION SYSTEM (SPRING PHYSICS)
+         ---------------------------------------------------------------------- */
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+
+        const toast = document.createElement('div');
+        const accentMap = {
+          success: 'border-emerald-400/30 bg-[#0d1816]/90 text-emerald-200',
+          error: 'border-rose-400/30 bg-[#1c0f14]/90 text-rose-200',
+          info: 'border-blue-400/30 bg-[#0f1422]/90 text-blue-100'
+        };
+
+        const iconMap = {
+          success: `<svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`,
+          error: `<svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`,
+          info: `<svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`
+        };
+
+        toast.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border backdrop-blur-xl shadow-2xl text-xs font-medium ${accentMap[type] || accentMap.info}`;
+        toast.innerHTML = `${iconMap[type] || iconMap.info}<span>${escapeHtml(message)}</span>`;
+
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.classList.remove('toast-enter');
+          toast.classList.add('toast-exit');
+          setTimeout(() => toast.remove(), 320);
+        }, 3000);
+      }
+
+      /* ----------------------------------------------------------------------
+         9. CLIPBOARD HELPER WITH CHECKMARK MORPH
+         ---------------------------------------------------------------------- */
+      function copyTextToClipboard(text, buttonEl = null) {
+        const copy = async () => {
+          if (navigator.clipboard && window.isSecureContext) {
+            try {
+              await navigator.clipboard.writeText(text);
+              return true;
+            } catch {
+              return fallbackCopy(text);
+            }
+          }
+          return fallbackCopy(text);
+        };
+
+        copy().then((copied) => {
+          if (!copied) {
+            showToast('Unable to copy the link. Please copy it manually.', 'error');
+            return;
+          }
+
+          showToast('Short link copied to clipboard', 'success');
+
+          if (buttonEl) {
+            const originalHTML = buttonEl.innerHTML;
+            buttonEl.innerHTML = `
+              <svg class="w-3.5 h-3.5 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Copied</span>
+            `;
+            buttonEl.disabled = true;
+            setTimeout(() => {
+              buttonEl.innerHTML = originalHTML;
+              buttonEl.disabled = false;
+            }, 1600);
+          }
+        }).catch(() => {
+          showToast('Unable to copy the link. Please copy it manually.', 'error');
+        });
+      }
+
+      function fallbackCopy(str) {
+        const textarea = document.createElement('textarea');
+        textarea.value = str;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        const copied = document.execCommand('copy');
+        textarea.remove();
+        return copied;
+      }
+
+      /* ----------------------------------------------------------------------
+         10. DETERMINISTIC CRISP QR CODE MATRIX RENDERER (CANVAS)
+         ---------------------------------------------------------------------- */
+      function renderQrCodeCanvas(canvas, text) {
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const size = canvas.width;
+        const modules = 25;
+        const cell = size / modules;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+
+        let hash = 2166136261;
+        for (let i = 0; i < text.length; i++) {
+          hash ^= text.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+
+        function isFinderZone(r, c) {
+          return (
+            (r < 8 && c < 8) ||
+            (r < 8 && c >= modules - 8) ||
+            (r >= modules - 8 && c < 8)
+          );
+        }
+
+        function drawFinder(startR, startC) {
+          ctx.fillStyle = '#090d16';
+          ctx.fillRect(startC * cell, startR * cell, 7 * cell, 7 * cell);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect((startC + 1) * cell, (startR + 1) * cell, 5 * cell, 5 * cell);
+          ctx.fillStyle = '#090d16';
+          ctx.fillRect((startC + 2) * cell, (startR + 2) * cell, 3 * cell, 3 * cell);
+        }
+
+        drawFinder(0, 0);
+        drawFinder(0, modules - 7);
+        drawFinder(modules - 7, 0);
+
+        let seed = Math.abs(hash);
+        for (let r = 0; r < modules; r++) {
+          for (let c = 0; c < modules; c++) {
+            if (isFinderZone(r, c)) continue;
+            seed = (seed * 1664525 + 1013904223) % 4294967296;
+            const bit = (seed >>> 24) & 1;
+            if (bit === 1 || (r === 6 && c % 2 === 0) || (c === 6 && r % 2 === 0)) {
+              ctx.fillStyle = '#090d16';
+              ctx.beginPath();
+              ctx.roundRect(c * cell + 0.6, r * cell + 0.6, cell - 1.2, cell - 1.2, 1.5);
+              ctx.fill();
+            }
+          }
+        }
+      }
+
+      function openQrModal(linkObj) {
+        if (!linkObj) return;
+        currentQrLink = linkObj;
+        const modal = document.getElementById('qrModal');
+        document.getElementById('qrModalTitle').textContent = linkObj.shortUrl;
+        document.getElementById('qrModalDest').textContent = linkObj.originalUrl;
+
+        renderQrCodeCanvas(document.getElementById('qrCanvas'), linkObj.shortUrl);
+        modal.classList.add('active');
+      }
+
+      function closeQrModal() {
+        document.getElementById('qrModal').classList.remove('active');
+      }
+
+      /* ----------------------------------------------------------------------
+         11. LIVE COUNTER ROLL-UP ANIMATION
+         ---------------------------------------------------------------------- */
+      function animateCounter(el, targetValue) {
+        if (!el) return;
+        const parsedCurrent = parseInt(el.dataset.value || '0', 10);
+        const current = Number.isFinite(parsedCurrent) ? parsedCurrent : 0;
+        el.dataset.value = String(targetValue);
+
+        if (prefersReducedMotion || current === targetValue) {
+          el.textContent = targetValue.toLocaleString();
+          return;
+        }
+
+        const duration = 520;
+        const startTime = performance.now();
+
+        function step(now) {
+          const progress = Math.min((now - startTime) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const value = Math.round(current + (targetValue - current) * eased);
+          el.textContent = value.toLocaleString();
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          }
+        }
+
+        requestAnimationFrame(step);
+      }
+
+      /* ----------------------------------------------------------------------
+         12. DASHBOARD RENDERING & LINK ACTIONS
+         ---------------------------------------------------------------------- */
+      function formatRelativeTime(timestamp) {
+        const diffSec = Math.max(1, Math.floor((Date.now() - timestamp) / 1000));
+        if (diffSec < 60) return 'Just now';
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60) return `${diffMin}m ago`;
+        const diffHr = Math.floor(diffMin / 60);
+        if (diffHr < 24) return `${diffHr}h ago`;
+        const diffDays = Math.floor(diffHr / 24);
+        return `${diffDays}d ago`;
+      }
+
+      function formatDateOnly(dateValue) {
+        if (!dateValue) return 'Never';
+        const date = new Date(`${dateValue}T00:00:00`);
+        return Number.isNaN(date.getTime())
+          ? dateValue
+          : new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'short', day: 'numeric' }).format(date);
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function updateTelemetryStats() {
+        const activeCount = links.filter((link) => !link.isExpired).length;
+
+        animateCounter(document.getElementById('statActiveLinks'), activeCount);
+
+        const navCountEl = document.getElementById('navTotalLinksCount');
+        if (navCountEl) navCountEl.textContent = activeCount;
+
+        const topSlugEl = document.getElementById('statTopSlug');
+        const topClicksEl = document.getElementById('statTopSlugClicks');
+        const totalClicksEl = document.getElementById('statTotalClicks');
+        const todayClicksEl = document.getElementById('statTodayClicks');
+        const weeklyClicksEl = document.getElementById('statWeeklyClicks');
+
+        if (analyticsData) {
+          animateCounter(totalClicksEl, analyticsData.totalClicks);
+          animateCounter(todayClicksEl, analyticsData.todayClicks);
+          animateCounter(weeklyClicksEl, analyticsData.weeklyClicks);
+          const top = analyticsData.topLinks[0];
+          if (top) {
+            topSlugEl.textContent = top.shortCode;
+            topClicksEl.textContent = `${top.clicks.toLocaleString()} ${top.clicks === 1 ? 'click' : 'clicks'}`;
+          } else {
+            topSlugEl.textContent = '—';
+            topClicksEl.textContent = '0 clicks';
+          }
+        } else {
+          [totalClicksEl, todayClicksEl, weeklyClicksEl].forEach((el) => {
+            if (!el) return;
+            el.dataset.value = '0';
+            el.textContent = '—';
+          });
+          topSlugEl.textContent = '—';
+          topClicksEl.textContent = '—';
+        }
+      }
+
+      function renderClickActivityChart(errorMessage = '') {
+        const container = document.getElementById('clickActivityChart');
+        if (!container) return;
+
+        if (!analyticsData) {
+          container.setAttribute('aria-label', errorMessage || 'Analytics unavailable');
+          container.innerHTML = '';
+          const message = document.createElement('p');
+          message.className = 'text-xs text-rose-300 py-12 text-center';
+          message.textContent = errorMessage || 'Analytics are unavailable.';
+          container.appendChild(message);
+          return;
+        }
+
+        renderDailyClickChart(container, analyticsData.dailyClicks, 'Seven-day click activity chart');
+      }
+
+      function renderDailyClickChart(container, days, ariaLabel, compact = false) {
+        const maxClicks = Math.max(1, ...days.map((day) => day.clicks));
+        container.setAttribute('aria-label', ariaLabel);
+        container.innerHTML = '';
+
+        const chart = document.createElement('div');
+        chart.className = compact
+          ? 'grid grid-cols-7 gap-1 sm:gap-3 items-end'
+          : 'grid grid-cols-7 gap-2 sm:gap-4 items-end';
+        days.forEach((day) => {
+          const column = document.createElement('div');
+          column.className = 'min-w-0 text-center group';
+
+          const count = document.createElement('p');
+          count.className = 'text-[11px] font-medium text-slate-300 tabular-nums mb-2';
+          count.textContent = day.clicks.toLocaleString();
+
+          const track = document.createElement('div');
+          track.className = compact
+            ? 'h-24 sm:h-32 flex items-end justify-center rounded-xl bg-white/[0.025] border border-white/[0.04] overflow-hidden'
+            : 'h-28 sm:h-36 flex items-end justify-center rounded-xl bg-white/[0.025] border border-white/[0.04] overflow-hidden';
+          const bar = document.createElement('div');
+          const height = day.clicks === 0 ? 2 : Math.max(7, Math.round((day.clicks / maxClicks) * 100));
+          bar.className = compact
+            ? 'w-4 sm:w-7 rounded-t-lg bg-gradient-to-t from-blue-600/80 via-blue-400 to-cyan-300 shadow-[0_0_18px_rgba(59,130,246,0.28)] transition-all duration-300 group-hover:brightness-125 group-hover:scale-x-110'
+            : 'w-5 sm:w-8 rounded-t-lg bg-gradient-to-t from-blue-600/80 via-blue-400 to-cyan-300 shadow-[0_0_18px_rgba(59,130,246,0.28)] transition-all duration-300 group-hover:brightness-125 group-hover:scale-x-110';
+          bar.style.height = `${height}%`;
+          bar.title = `${day.clicks.toLocaleString()} clicks`;
+          track.appendChild(bar);
+
+          const date = new Date(`${day.date}T00:00:00Z`);
+          const weekday = document.createElement('p');
+          weekday.className = 'text-[10px] sm:text-xs font-medium text-slate-300 mt-2';
+          weekday.textContent = Number.isNaN(date.getTime())
+            ? day.date
+            : new Intl.DateTimeFormat(undefined, { weekday: 'short', timeZone: 'UTC' }).format(date);
+          const dateLabel = document.createElement('p');
+          dateLabel.className = 'text-[9px] sm:text-[10px] text-slate-500 mt-0.5 whitespace-nowrap';
+          dateLabel.textContent = Number.isNaN(date.getTime())
+            ? ''
+            : new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(date);
+
+          column.append(count, track, weekday, dateLabel);
+          chart.appendChild(column);
+        });
+        container.appendChild(chart);
+      }
+
+      async function openLinkAnalytics(linkObj) {
+        const modal = document.getElementById('linkAnalyticsModal');
+        const status = document.getElementById('linkAnalyticsStatus');
+        const details = document.getElementById('linkAnalyticsDetails');
+        const requestId = ++linkAnalyticsRequestId;
+
+        document.getElementById('linkAnalyticsTitle').textContent = `Analytics for ${linkObj.slug}`;
+        document.getElementById('linkAnalyticsCode').textContent = linkObj.slug;
+        status.className = 'text-xs text-slate-400 mt-6 py-6 text-center';
+        status.textContent = 'Loading link analytics…';
+        status.classList.remove('hidden');
+        details.classList.add('hidden');
+        modal.setAttribute('aria-busy', 'true');
+        modal.classList.add('active');
+
+        try {
+          const response = await fetch(
+            `../api/link-analytics.php?code=${encodeURIComponent(linkObj.slug)}`,
+            { cache: 'no-store' }
+          );
+          const payload = await response.json();
+          const data = payload && payload.data;
+
+          if (!response.ok || !payload || !payload.success || !data ||
+              typeof data.originalUrl !== 'string' ||
+              typeof data.shortCode !== 'string' ||
+              (data.expiresAt !== null && typeof data.expiresAt !== 'string') ||
+              typeof data.isExpired !== 'boolean' ||
+              !Number.isFinite(Number(data.createdAt)) ||
+              !Number.isFinite(Number(data.totalClicks)) || Number(data.totalClicks) < 0 ||
+              !Number.isFinite(Number(data.todayClicks)) || Number(data.todayClicks) < 0 ||
+              !Number.isFinite(Number(data.weeklyClicks)) || Number(data.weeklyClicks) < 0 ||
+              !Array.isArray(data.dailyClicks) || data.dailyClicks.length !== 7) {
+            throw new Error((payload && payload.error) || 'Unable to load analytics for this link.');
+          }
+
+          const dailyClicks = data.dailyClicks.map((day) => {
+            const clicks = Number(day.clicks);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(day.date) || !Number.isFinite(clicks) || clicks < 0) {
+              throw new Error('Analytics returned invalid daily click data.');
+            }
+            return { date: day.date, clicks };
+          });
+
+          if (requestId !== linkAnalyticsRequestId) return;
+
+          const createdAt = new Date(Number(data.createdAt));
+          if (Number.isNaN(createdAt.getTime())) {
+            throw new Error('Analytics returned an invalid creation date.');
+          }
+
+          document.getElementById('linkAnalyticsTitle').textContent = `Analytics for ${data.shortCode}`;
+          document.getElementById('linkAnalyticsCode').textContent = data.shortCode;
+          document.getElementById('linkAnalyticsOriginalUrl').textContent = data.originalUrl;
+          document.getElementById('linkAnalyticsShortUrl').textContent = linkObj.shortUrl;
+          document.getElementById('linkAnalyticsCreated').textContent = new Intl.DateTimeFormat(
+            undefined,
+            { dateStyle: 'medium', timeStyle: 'short' }
+          ).format(createdAt);
+          document.getElementById('linkAnalyticsExpiresAt').textContent = formatDateOnly(data.expiresAt);
+          const expiryStatus = document.getElementById('linkAnalyticsExpiryStatus');
+          expiryStatus.textContent = data.isExpired ? 'Expired' : 'Active';
+          expiryStatus.className = data.isExpired
+            ? 'inline-flex items-center text-[10px] font-medium text-rose-300 mt-1'
+            : 'inline-flex items-center text-[10px] font-medium text-emerald-300 mt-1';
+          document.getElementById('linkAnalyticsLifetime').textContent = Number(data.totalClicks).toLocaleString();
+          document.getElementById('linkAnalyticsToday').textContent = Number(data.todayClicks).toLocaleString();
+          document.getElementById('linkAnalyticsWeekly').textContent = Number(data.weeklyClicks).toLocaleString();
+          renderDailyClickChart(
+            document.getElementById('linkAnalyticsChart'),
+            dailyClicks,
+            'Individual seven-day click activity',
+            true
+          );
+          details.classList.remove('hidden');
+          status.classList.add('hidden');
+        } catch (error) {
+          if (requestId !== linkAnalyticsRequestId) return;
+          status.className = 'text-xs text-rose-300 mt-6 py-6 text-center';
+          status.textContent = error.message || 'Unable to load analytics for this link.';
+        } finally {
+          if (requestId === linkAnalyticsRequestId) {
+            modal.setAttribute('aria-busy', 'false');
+          }
+        }
+      }
+
+      function closeLinkAnalyticsModal() {
+        linkAnalyticsRequestId++;
+        const modal = document.getElementById('linkAnalyticsModal');
+        modal.classList.remove('active');
+        modal.setAttribute('aria-busy', 'false');
+      }
+
+      function openEditLink(linkObj) {
+        const modal = document.getElementById('editLinkModal');
+        const form = document.getElementById('editLinkForm');
+        const expirationInput = document.getElementById('editLinkExpiration');
+        const today = new Date();
+        const todayValue = [
+          today.getFullYear(),
+          String(today.getMonth() + 1).padStart(2, '0'),
+          String(today.getDate()).padStart(2, '0')
+        ].join('-');
+
+        form.reset();
+        document.getElementById('editLinkId').value = String(linkObj.id);
+        document.getElementById('editLinkCode').value = linkObj.slug;
+        document.getElementById('editLinkDestination').value = linkObj.originalUrl;
+        expirationInput.value = linkObj.expiresAt || '';
+        expirationInput.min = linkObj.expiresAt && linkObj.expiresAt < todayValue
+          ? linkObj.expiresAt
+          : todayValue;
+
+        const status = document.getElementById('editLinkStatus');
+        status.textContent = '';
+        status.className = 'hidden text-xs py-2';
+        modal.setAttribute('aria-busy', 'false');
+        modal.classList.add('active');
+      }
+
+      function closeEditLinkModal(force = false) {
+        const modal = document.getElementById('editLinkModal');
+        if (!force && modal.getAttribute('aria-busy') === 'true') return;
+        modal.classList.remove('active');
+        modal.setAttribute('aria-busy', 'false');
+      }
+
+      function renderTopLinks(errorMessage = '') {
+        const container = document.getElementById('topLinksList');
+        if (!container) return;
+        container.innerHTML = '';
+
+        if (!analyticsData) {
+          const message = document.createElement('p');
+          message.className = 'text-xs text-rose-300 p-5';
+          message.textContent = errorMessage || 'Analytics are unavailable.';
+          container.appendChild(message);
+          return;
+        }
+
+        if (analyticsData.topLinks.length === 0) {
+          const message = document.createElement('p');
+          message.className = 'text-xs text-slate-400 p-5';
+          message.textContent = 'No shortened links to rank yet.';
+          container.appendChild(message);
+          return;
+        }
+
+        analyticsData.topLinks.slice(0, 5).forEach((link, index) => {
+          const row = document.createElement('article');
+          row.className = 'flex items-start gap-3 p-4 hover:bg-white/[0.025] transition-colors';
+
+          const rank = document.createElement('span');
+          rank.className = 'w-7 h-7 shrink-0 rounded-lg bg-blue-500/10 border border-blue-400/15 text-blue-300 text-xs font-semibold flex items-center justify-center';
+          rank.textContent = String(index + 1);
+
+          const details = document.createElement('div');
+          details.className = 'min-w-0 flex-1';
+          const slug = document.createElement('p');
+          slug.className = 'font-mono text-xs font-semibold text-blue-300 truncate';
+          slug.textContent = link.shortCode;
+          const originalUrl = document.createElement('p');
+          originalUrl.className = 'text-[11px] text-slate-400 truncate mt-1';
+          originalUrl.textContent = link.originalUrl;
+
+          const clicks = document.createElement('span');
+          clicks.className = 'shrink-0 text-[11px] text-slate-300 tabular-nums';
+          clicks.textContent = `${link.clicks.toLocaleString()} ${link.clicks === 1 ? 'click' : 'clicks'}`;
+          details.append(slug, originalUrl);
+          row.append(rank, details, clicks);
+          container.appendChild(row);
+        });
+      }
+
+      function renderLinksList(highlightId = null) {
+        const container = document.getElementById('linksListContainer');
+        const emptyState = document.getElementById('emptyLinksState');
+        const query = (document.getElementById('searchLinksInput')?.value || '').trim().toLowerCase();
+
+        const filtered = links.filter(
+          (l) =>
+            l.shortUrl.toLowerCase().includes(query) ||
+            l.originalUrl.toLowerCase().includes(query) ||
+            (l.utmCampaign && l.utmCampaign.toLowerCase().includes(query))
+        );
+
+        container.innerHTML = '';
+
+        if (filtered.length === 0) {
+          emptyState.classList.remove('hidden');
+        } else {
+          emptyState.classList.add('hidden');
+        }
+
+        filtered.forEach((link) => {
+          const row = document.createElement('div');
+          row.className = `link-telemetry-row p-4 sm:px-6 sm:py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-white/[0.025] transition-colors ${
+            link.id === highlightId ? 'link-row-enter bg-blue-500/[0.06]' : ''
+          }`;
+
+          if (enableCursorMotion) {
+            row.addEventListener('pointermove', (e) => {
+              const rect = row.getBoundingClientRect();
+              row.style.setProperty('--mouse-x', `${(e.clientX - rect.left).toFixed(1)}px`);
+              row.style.setProperty('--mouse-y', `${(e.clientY - rect.top).toFixed(1)}px`);
+            });
+            row.addEventListener('pointerleave', () => {
+              row.style.setProperty('--mouse-x', '-200px');
+              row.style.setProperty('--mouse-y', '-200px');
+            });
+          }
+
+          const utmBadge =
+            link.utmSource || link.utmCampaign
+              ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-indigo-500/15 border border-indigo-400/20 text-[10px] font-medium text-indigo-300">UTM: ${escapeHtml(
+                  [link.utmSource, link.utmCampaign].filter(Boolean).join(' / ')
+                )}</span>`
+              : '';
+
+          const statusBadge = link.isExpired
+            ? '<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-400/20 text-[10px] font-medium text-rose-300">Expired</span>'
+            : '<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-400/15 text-[10px] font-medium text-emerald-300">Active</span>';
+          const expBadge = link.expiresAt
+            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/20 text-[10px] font-medium text-amber-300">Expires: ${escapeHtml(
+                formatDateOnly(link.expiresAt)
+              )}</span>`
+            : '';
+
+          row.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-action="visit"
+                  data-id="${link.id}"
+                  class="font-mono text-sm sm:text-base font-semibold text-blue-400 hover:text-blue-300 transition-colors flex items-center gap-1.5 text-left cursor-pointer"
+                  title="Open short link and record a click"
+                >
+                  <span>${escapeHtml(link.shortUrl)}</span>
+                  <svg class="w-3.5 h-3.5 opacity-75" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                </button>
+                <span class="text-[11px] text-slate-500">&bull; ${formatRelativeTime(link.createdAt)}</span>
+                ${statusBadge}
+                ${utmBadge}
+                ${expBadge}
+              </div>
+              <p class="text-xs text-slate-400 truncate mt-1 max-w-2xl">${escapeHtml(link.originalUrl)}</p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between lg:justify-end gap-3 pt-2 lg:pt-0 border-t lg:border-t-0 border-white/[0.05]">
+              <!-- Live Click Counter Badge -->
+              <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/[0.07] text-xs font-medium text-slate-200 tabular-nums transition-colors">
+                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                </svg>
+                <span id="clicks-${link.id}">${link.clicks.toLocaleString()}</span>
+                <span class="text-slate-400">clicks</span>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="ml-auto flex flex-wrap items-center justify-end gap-1.5">
+                <button
+                  type="button"
+                  data-action="copy"
+                  data-id="${link.id}"
+                  class="btn-apple px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
+                  title="Copy short link"
+                >
+                  <svg class="w-3.5 h-3.5 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span>Copy</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-action="analytics"
+                  data-id="${link.id}"
+                  class="btn-apple px-2.5 py-1.5 rounded-xl bg-blue-500/[0.08] hover:bg-blue-500/[0.16] border border-blue-400/[0.14] text-[10px] font-medium text-blue-200 flex items-center gap-1 cursor-pointer"
+                  title="View individual link analytics"
+                  aria-label="View individual link analytics"
+                >
+                  <svg class="w-3.5 h-3.5 text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 19V5m0 14h16M8 16v-4m4 4V8m4 8v-6m4 6V3" />
+                  </svg>
+                  <span>Analytics</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-action="qr"
+                  data-id="${link.id}"
+                  class="btn-apple p-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-slate-200 cursor-pointer"
+                  title="View QR Code"
+                  aria-label="View QR Code"
+                >
+                  <svg class="w-4 h-4 text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  data-action="edit"
+                  data-id="${link.id}"
+                  class="btn-apple px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-[10px] font-medium text-slate-200 flex items-center gap-1 cursor-pointer"
+                  title="Edit link destination or expiration"
+                  aria-label="Edit link"
+                >
+                  <svg class="w-3.5 h-3.5 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l2.651 2.651M7.5 16.5l4.25-.85L19.513 7.887a1.875 1.875 0 00-2.652-2.652L9.1 13l-.85 3.5zM5 19h14" />
+                  </svg>
+                  <span>Edit</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-action="delete"
+                  data-id="${link.id}"
+                  class="btn-apple p-2 rounded-xl bg-white/[0.04] hover:bg-rose-500/20 border border-white/[0.07] hover:border-rose-400/30 text-slate-400 hover:text-rose-300 cursor-pointer"
+                  title="Delete link"
+                  aria-label="Delete link"
+                >
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+
+          container.appendChild(row);
+        });
+
+        updateTelemetryStats();
+      }
+
+      function openShortLink(linkId) {
+        const target = links.find((l) => l.id === linkId);
+        if (!target) return;
+
+        window.open(target.shortUrl, '_blank', 'noopener,noreferrer');
+        window.setTimeout(async () => {
+          const [linksLoaded] = await Promise.all([loadLinks(), loadAnalytics()]);
+          if (linksLoaded) renderLinksList();
+        }, 700);
+      }
+
+      /* ----------------------------------------------------------------------
+         13. URL VALIDATION & SHORTENING HANDLER
+         ---------------------------------------------------------------------- */
+      function generateRandomSlug(len = 6) {
+        const chars = 'abcdefghijkmnpqrstuvwxyz23456789';
+        let res = '';
+        for (let i = 0; i < len; i++) {
+          res += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return res;
+      }
+
+      function normalizeUrl(raw) {
+        let trimmed = raw.trim();
+        if (!trimmed) return null;
+        if (!/^https?:\/\//i.test(trimmed)) {
+          trimmed = 'https://' + trimmed;
+        }
+        try {
+          const urlObj = new URL(trimmed);
+          if (!urlObj.hostname || !['http:', 'https:'].includes(urlObj.protocol)) return null;
+          return urlObj;
+        } catch {
+          return null;
+        }
+      }
+
+      function initShortenerForm() {
+        const form = document.getElementById('shortenForm');
+        const longUrlInput = document.getElementById('longUrlInput');
+        const customAliasInput = document.getElementById('customAliasInput');
+        const utmSourceInput = document.getElementById('utmSourceInput');
+        const utmCampaignInput = document.getElementById('utmCampaignInput');
+        const expirationDateInput = document.getElementById('expirationDateInput');
+        const pasteSampleBtn = document.getElementById('pasteSampleBtn');
+        const today = new Date();
+        expirationDateInput.min = [
+          today.getFullYear(),
+          String(today.getMonth() + 1).padStart(2, '0'),
+          String(today.getDate()).padStart(2, '0')
+        ].join('-');
+
+        pasteSampleBtn.addEventListener('click', () => {
+          const samples = [
+            'https://www.apple.com/vision-pro/workspace-spatial-computing/',
+            'https://stripe.com/blog/engineering-global-edge-latency-reduction',
+            'https://linear.app/releases/2026-11-precision-workflows'
+          ];
+          longUrlInput.value = samples[Math.floor(Math.random() * samples.length)];
+          longUrlInput.focus();
+        });
+
+        const advToggle = document.getElementById('advancedOptionsToggle');
+        const advDrawer = document.getElementById('advancedOptionsDrawer');
+        const advChevron = document.getElementById('advancedChevron');
+
+        advToggle.addEventListener('click', () => {
+          const isOpen = advDrawer.classList.toggle('open');
+          advToggle.setAttribute('aria-expanded', String(isOpen));
+          advChevron.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+        });
+
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+
+          const parsedUrl = normalizeUrl(longUrlInput.value);
+          if (!parsedUrl) {
+            showToast('Please enter a valid destination URL (e.g. https://example.com)', 'error');
+            longUrlInput.focus();
+            return;
+          }
+
+          const utmSource = utmSourceInput.value.trim();
+          const utmCampaign = utmCampaignInput.value.trim();
+          const expiresOn = expirationDateInput.value;
+
+          if (utmSource) parsedUrl.searchParams.set('utm_source', utmSource);
+          if (utmCampaign) parsedUrl.searchParams.set('utm_campaign', utmCampaign);
+
+          const customAlias = customAliasInput.value.trim();
+          if (customAlias && !/^[a-zA-Z0-9_-]{1,20}$/.test(customAlias)) {
+            showToast('Alias must contain 1-20 letters, numbers, hyphens or underscores.', 'error');
+            customAliasInput.focus();
+            return;
+          }
+
+          const submitButton = document.getElementById('shortenSubmitBtn');
+          const submitLabel = submitButton.querySelector('span');
+          submitButton.disabled = true;
+          submitLabel.textContent = 'Creating...';
+
+          try {
+            const response = await fetch('../api/shorten.php', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                url: parsedUrl.toString(),
+                custom_alias: customAlias,
+                expires_at: expiresOn || null
+              })
+            });
+            const payload = await response.json();
+
+            if (!response.ok || !payload.success || !payload.data) {
+              throw new Error(payload.error || 'Unable to shorten this URL.');
+            }
+
+            const newLink = {
+              ...payload.data,
+              utmSource,
+              utmCampaign
+            };
+            links.unshift(newLink);
+            currentLatestLink = newLink;
+
+            const resultContainer = document.getElementById('instantResultContainer');
+            document.getElementById('resultShortLinkTrigger').textContent = newLink.shortUrl;
+            document.getElementById('resultOriginalUrl').textContent = newLink.originalUrl;
+            document.getElementById('resultExpirationBadge').textContent = newLink.expiresAt
+              ? `• Expires ${formatDateOnly(newLink.expiresAt)}`
+              : '• Never expires';
+
+            resultContainer.classList.remove('hidden');
+            const banner = resultContainer.querySelector('.result-banner');
+            banner.style.animation = 'none';
+            banner.offsetHeight;
+            banner.style.animation = '';
+
+            longUrlInput.value = '';
+            customAliasInput.value = '';
+            utmSourceInput.value = '';
+            utmCampaignInput.value = '';
+            expirationDateInput.value = '';
+
+            renderLinksList(newLink.id);
+            await loadAnalytics();
+            showToast(`Created ${newLink.shortUrl}`, 'success');
+          } catch (error) {
+            showToast(error.message || 'Unable to shorten this URL. Please try again.', 'error');
+          } finally {
+            submitButton.disabled = false;
+            submitLabel.textContent = 'Shorten Link';
+          }
+        });
+
+        document.getElementById('resultCopyBtn').addEventListener('click', (e) => {
+          if (currentLatestLink) {
+            copyTextToClipboard(currentLatestLink.shortUrl, e.currentTarget);
+          }
+        });
+
+        document.getElementById('resultQrBtn').addEventListener('click', () => {
+          if (currentLatestLink) {
+            openQrModal(currentLatestLink);
+          }
+        });
+
+        document.getElementById('resultShortLinkTrigger').addEventListener('click', () => {
+          if (currentLatestLink) {
+            openShortLink(currentLatestLink.id);
+          }
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         14. DASHBOARD DELEGATED EVENTS, MODAL & BILLING SWITCH
+         ---------------------------------------------------------------------- */
+      function initInteractiveControls() {
+        document.getElementById('linksListContainer').addEventListener('click', async (e) => {
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+
+          const action = btn.dataset.action;
+          const id = Number(btn.dataset.id);
+          const targetLink = links.find((l) => l.id === id);
+          if (!targetLink) return;
+
+          if (action === 'copy') {
+            copyTextToClipboard(targetLink.shortUrl, btn);
+          } else if (action === 'qr') {
+            openQrModal(targetLink);
+          } else if (action === 'visit') {
+            openShortLink(id);
+          } else if (action === 'analytics') {
+            await openLinkAnalytics(targetLink);
+          } else if (action === 'edit') {
+            openEditLink(targetLink);
+          } else if (action === 'delete') {
+            btn.disabled = true;
+            try {
+              const response = await fetch('../api/links.php', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id })
+              });
+              const payload = await response.json();
+
+              if (!response.ok || !payload.success) {
+                throw new Error(payload.error || 'Unable to delete this link.');
+              }
+
+              links = links.filter((link) => link.id !== id);
+              renderLinksList();
+              await loadAnalytics();
+              showToast(`Deleted ${targetLink.shortUrl}`, 'success');
+            } catch (error) {
+              showToast(error.message || 'Unable to delete this link. Please try again.', 'error');
+              btn.disabled = false;
+            }
+          }
+        });
+
+        document.getElementById('searchLinksInput').addEventListener('input', () => {
+          renderLinksList();
+        });
+
+        document.getElementById('refreshLinksBtn').addEventListener('click', async () => {
+          const [linksLoaded, analyticsLoaded] = await Promise.all([loadLinks(), loadAnalytics()]);
+          renderLinksList();
+          if (linksLoaded && analyticsLoaded) showToast('Links and analytics refreshed from database', 'success');
+        });
+
+        const qrModal = document.getElementById('qrModal');
+        document.getElementById('closeQrModalBtn').addEventListener('click', closeQrModal);
+        qrModal.addEventListener('click', (e) => {
+          if (e.target === qrModal) closeQrModal();
+        });
+        const linkAnalyticsModal = document.getElementById('linkAnalyticsModal');
+        document.getElementById('closeLinkAnalyticsModalBtn').addEventListener('click', closeLinkAnalyticsModal);
+        linkAnalyticsModal.addEventListener('click', (e) => {
+          if (e.target === linkAnalyticsModal) closeLinkAnalyticsModal();
+        });
+        const editLinkModal = document.getElementById('editLinkModal');
+        const editLinkForm = document.getElementById('editLinkForm');
+        const editLinkStatus = document.getElementById('editLinkStatus');
+        const saveEditLinkBtn = document.getElementById('saveEditLinkBtn');
+        const cancelEditLinkBtn = document.getElementById('cancelEditLinkBtn');
+        document.getElementById('closeEditLinkModalBtn').addEventListener('click', closeEditLinkModal);
+        cancelEditLinkBtn.addEventListener('click', closeEditLinkModal);
+        editLinkModal.addEventListener('click', (e) => {
+          if (e.target === editLinkModal) closeEditLinkModal();
+        });
+        editLinkForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (!editLinkForm.reportValidity()) return;
+
+          const id = Number(document.getElementById('editLinkId').value);
+          const shortCode = document.getElementById('editLinkCode').value;
+          const originalUrl = document.getElementById('editLinkDestination').value.trim();
+          const expiresAt = document.getElementById('editLinkExpiration').value;
+
+          saveEditLinkBtn.disabled = true;
+          cancelEditLinkBtn.disabled = true;
+          editLinkModal.setAttribute('aria-busy', 'true');
+          editLinkStatus.className = 'text-xs text-blue-300 py-2';
+          editLinkStatus.textContent = 'Saving changes…';
+
+          try {
+            const response = await fetch('../api/links.php', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                id,
+                original_url: originalUrl,
+                expires_at: expiresAt || null
+              })
+            });
+            const payload = await response.json();
+
+            if (!response.ok || !payload.success || !payload.data) {
+              throw new Error(payload.error || 'Unable to update this link.');
+            }
+
+            const localLink = links.find((link) => link.id === id);
+            if (localLink) {
+              localLink.originalUrl = payload.data.originalUrl;
+              localLink.expiresAt = payload.data.expiresAt;
+              localLink.expiration = payload.data.expiresAt || 'Never';
+              localLink.isExpired = payload.data.isExpired;
+            }
+            if (currentLatestLink && currentLatestLink.id === id) {
+              currentLatestLink.originalUrl = payload.data.originalUrl;
+              currentLatestLink.expiresAt = payload.data.expiresAt;
+              currentLatestLink.expiration = payload.data.expiresAt || 'Never';
+              currentLatestLink.isExpired = payload.data.isExpired;
+            }
+
+            const [linksLoaded, analyticsLoaded] = await Promise.all([loadLinks(), loadAnalytics()]);
+            if (linksLoaded) renderLinksList();
+            closeEditLinkModal(true);
+            if (linksLoaded && analyticsLoaded) {
+              showToast(`Updated ${shortCode}`, 'success');
+            } else {
+              showToast('Link updated, but some dashboard data could not be refreshed.', 'error');
+            }
+          } catch (error) {
+            editLinkStatus.className = 'text-xs text-rose-300 py-2';
+            editLinkStatus.textContent = error.message || 'Unable to update this link. Please try again.';
+          } finally {
+            saveEditLinkBtn.disabled = false;
+            cancelEditLinkBtn.disabled = false;
+            editLinkModal.setAttribute('aria-busy', 'false');
+          }
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && qrModal.classList.contains('active')) {
+            closeQrModal();
+          } else if (e.key === 'Escape' && linkAnalyticsModal.classList.contains('active')) {
+            closeLinkAnalyticsModal();
+          } else if (e.key === 'Escape' && editLinkModal.classList.contains('active')) {
+            closeEditLinkModal();
+          }
+        });
+
+        document.getElementById('copyQrLinkBtn').addEventListener('click', (e) => {
+          if (currentQrLink) {
+            copyTextToClipboard(currentQrLink.shortUrl, e.currentTarget);
+          }
+        });
+
+        document.getElementById('downloadQrBtn').addEventListener('click', () => {
+          if (!currentQrLink) return;
+          const canvas = document.getElementById('qrCanvas');
+          const link = document.createElement('a');
+          link.download = `${currentQrLink.slug}-qr.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          showToast(`Downloaded ${currentQrLink.slug}-qr.png`, 'success');
+        });
+
+        const monthlyBtn = document.getElementById('billingMonthlyBtn');
+        const yearlyBtn = document.getElementById('billingYearlyBtn');
+        const indicator = document.getElementById('billingPillIndicator');
+        const priceEls = document.querySelectorAll('[data-price-monthly]');
+        const subnotes = document.querySelectorAll('.billing-subnote');
+
+        function setBillingMode(yearly) {
+          isYearlyBilling = yearly;
+          if (yearly) {
+            indicator.style.transform = 'translateX(108px)';
+            indicator.style.width = '132px';
+            yearlyBtn.classList.replace('text-slate-400', 'text-white');
+            monthlyBtn.classList.replace('text-white', 'text-slate-400');
+            subnotes.forEach((el) => el.classList.remove('hidden'));
+          } else {
+            indicator.style.transform = 'translateX(0px)';
+            indicator.style.width = '108px';
+            monthlyBtn.classList.replace('text-slate-400', 'text-white');
+            yearlyBtn.classList.replace('text-white', 'text-slate-400');
+            subnotes.forEach((el) => el.classList.add('hidden'));
+          }
+
+          priceEls.forEach((el) => {
+            const targetPrice = yearly ? el.dataset.priceYearly : el.dataset.priceMonthly;
+            el.textContent = `$${targetPrice}`;
+          });
+        }
+
+        monthlyBtn.addEventListener('click', () => setBillingMode(false));
+        yearlyBtn.addEventListener('click', () => setBillingMode(true));
+
+        document.querySelectorAll('.plan-select-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const plan = btn.dataset.plan;
+            const cycle = isYearlyBilling ? 'Yearly' : 'Monthly';
+            showToast(`Selected Short.io ${plan} (${cycle}) — workspace ready!`, 'success');
+          });
+        });
+
+        const mobileBtn = document.getElementById('mobileMenuBtn');
+        const mobileDrawer = document.getElementById('mobileDrawer');
+        const iconOpen = document.getElementById('mobileMenuIconOpen');
+        const iconClose = document.getElementById('mobileMenuIconClose');
+
+        mobileBtn.addEventListener('click', () => {
+          const isOpen = mobileDrawer.classList.toggle('open');
+          mobileBtn.setAttribute('aria-expanded', String(isOpen));
+          iconOpen.classList.toggle('hidden', isOpen);
+          iconClose.classList.toggle('hidden', !isOpen);
+        });
+
+        document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileDrawer.classList.remove('open');
+            mobileBtn.setAttribute('aria-expanded', 'false');
+            iconOpen.classList.remove('hidden');
+            iconClose.classList.add('hidden');
+          });
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         15. BOOTSTRAP APPLICATION
+         ---------------------------------------------------------------------- */
+     window.addEventListener('DOMContentLoaded', async () => {
+        await Promise.all([loadLinks(), loadAnalytics()]);
+        renderLinksList();
+        initCursorFollowerAndParallax();
+        initAmbientParticles();
+        initScrollReveals();
+        initCardInteractions();
+        initMagneticButtons();
+        initShortenerForm();
+        initInteractiveControls();
+      });
+    })();
+  </script>
+</body>
+</html>

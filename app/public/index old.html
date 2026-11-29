@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Linkly — Shorten links. Expand possibilities.</title>
+  <meta name="description"
+    content="Linkly transforms long, complex URLs into concise, branded links with real-time analytics, custom aliases, and dynamic QR codes.">
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Apple-Inspired Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <!-- ========================================================================
+       Apple-Style Glassmorphism Navigation Bar
+       ======================================================================== -->
+  <nav class="navbar navbar-expand-lg navbar-apple">
+    <div class="container">
+      <a class="navbar-brand-apple" href="#home">
+        <span class="brand-icon-apple">
+          <i class="bi bi-link-45deg"></i>
+        </span>
+        <span class="brand-text-accent">Linkly</span>
+      </a>
+
+      <button class="navbar-toggler border-0 shadow-none px-1" type="button" data-bs-toggle="collapse"
+        data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false"
+        aria-label="Toggle navigation">
+        <i class="bi bi-list fs-2 text-dark"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarContent">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link-apple active" aria-current="page" href="#home">Overview</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link-apple" href="#how-it-works">How It Works</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link-apple" href="#features">Features</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link-apple" href="#analytics-preview">Analytics</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link-apple" href="#metrics">Metrics</a>
+          </li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+          <button type="button" class="btn-apple-secondary" data-bs-toggle="modal" data-bs-target="#loginModal">
+            Sign In
+          </button>
+          <button type="button" class="btn-apple-primary" data-bs-toggle="modal" data-bs-target="#registerModal">
+            Get Started
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========================================================================
+       Hero Section & URL Shortener
+       ======================================================================== -->
+  <section class="hero-section-apple" id="home">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-9">
+
+          <!-- Apple Status Pill -->
+          <div class="hero-pill-badge">
+            <span class="hero-pill-dot"></span>
+            Linkly Engine 2.0 &middot; Ultra-Low Latency Edge Redirection
+          </div>
+
+          <!-- Hero Headline -->
+          <h1 class="hero-headline">
+            Shorten links. <br>
+            Expand possibilities.
+          </h1>
+
+          <!-- Hero Subtitle -->
+          <p class="hero-description">
+            Linkly transforms lengthy, cumbersome URLs into concise, intelligent links with real-time visitor telemetry, custom branded aliases, and sub-15ms edge routing.
+          </p>
+
+          <!-- Shortener Input Card (Apple-Style) -->
+          <div class="shortener-container-apple">
+            <div class="shortener-card-apple" id="shortenerCard">
+              <form id="shortenForm" novalidate>
+                
+                <div class="shortener-input-wrapper">
+                  <span class="shortener-input-icon">
+                    <i class="bi bi-link-45deg"></i>
+                  </span>
+                  <input type="url" class="shortener-input-field" id="urlInput"
+                    placeholder="Paste a long URL here (e.g. https://example.com/very/long/destination)" required
+                    autocomplete="off">
+                  <button type="submit" class="btn-shorten-apple" id="shortenBtn">
+                    <span class="spinner-border spinner-border-sm d-none" id="btnSpinner" role="status"
+                      aria-hidden="true"></span>
+                    <i class="bi bi-arrow-right"></i>
+                    <span id="btnText">Shorten URL</span>
+                  </button>
+                </div>
+
+                <!-- Quick Sample URLs -->
+                <div class="quick-fill-row">
+                  <span class="quick-fill-label">Try example:</span>
+                  <a href="#" class="quick-fill-pill" data-url="https://apple.com/vision-pro/spatial-computing-experience">apple.com/vision-pro</a>
+                  <a href="#" class="quick-fill-pill" data-url="https://github.com/abhirajr-dev/cloud-url-shortener">github.com/cloud-url-shortener</a>
+                  <a href="#" class="quick-fill-pill" data-url="https://developer.apple.com/documentation/swiftui">developer.apple.com</a>
+                </div>
+
+                <!-- Advanced Options Toggle & Trust SLA -->
+                <div class="options-bar">
+                  <span class="options-toggle-apple" id="optionsToggle">
+                    <i class="bi bi-sliders2"></i> Advanced options <i class="bi bi-chevron-down"></i>
+                  </span>
+                  <span class="options-trust-pill">
+                    <i class="bi bi-shield-check"></i> Sub-15ms edge redirection &middot; 99.99% SLA
+                  </span>
+                </div>
+
+                <!-- Collapsible Advanced Options -->
+                <div class="advanced-options-apple d-none" id="advancedOptions">
+                  <div class="row g-3">
+                    <div class="col-md-7">
+                      <label for="customSlugInput" class="apple-form-label">
+                        Custom Vanity Alias (Optional)
+                      </label>
+                      <div class="apple-input-group">
+                        <span class="apple-prefix">linkly.io/</span>
+                        <input type="text" class="apple-control" id="customSlugInput"
+                          placeholder="my-campaign" maxlength="30">
+                      </div>
+                    </div>
+                    <div class="col-md-5">
+                      <label for="expirySelect" class="apple-form-label">
+                        Link Expiration
+                      </label>
+                      <select class="apple-select" id="expirySelect">
+                        <option value="never" selected>Never (Permanent)</option>
+                        <option value="24h">24 Hours</option>
+                        <option value="7d">7 Days</option>
+                        <option value="30d">30 Days</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Result Box (Hidden by default, displayed upon shortening) -->
+                <div class="result-card-apple d-none" id="resultCard">
+                  <div>
+                    <span class="result-badge-apple">
+                      <i class="bi bi-check-circle-fill"></i> Link Ready
+                    </span>
+                    <div>
+                      <a href="#" target="_blank" class="result-url-apple text-decoration-none" id="shortenedUrlText"></a>
+                    </div>
+                    <div class="result-original-preview" id="originalUrlPreview"></div>
+                  </div>
+                  <div class="result-actions-apple">
+                    <button type="button" class="btn-action-apple" id="copyBtn" title="Copy to clipboard">
+                      <i class="bi bi-clipboard"></i> Copy
+                    </button>
+                    <button type="button" class="btn-action-apple" id="qrBtn" data-bs-toggle="modal"
+                      data-bs-target="#qrModal" title="View dynamic QR Code">
+                      <i class="bi bi-qr-code"></i> QR Code
+                    </button>
+                  </div>
+                </div>
+
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Metrics & Statistics Strip (Apple Keynote Style)
+       ======================================================================== -->
+  <section class="stats-strip-apple" id="metrics">
+    <div class="container">
+      <div class="row g-4 justify-content-center">
+        <div class="col-6 col-md-3">
+          <div class="stat-item-apple">
+            <div class="stat-number-apple">10M+</div>
+            <div class="stat-label-apple">Links Shortened</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-item-apple">
+            <div class="stat-number-apple">50M+</div>
+            <div class="stat-label-apple">Clicks Tracked</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-item-apple">
+            <div class="stat-number-apple">&lt; 15ms</div>
+            <div class="stat-label-apple">Edge Latency</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-item-apple">
+            <div class="stat-number-apple">99.99%</div>
+            <div class="stat-label-apple">Platform Uptime</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Section: How It Works
+       ======================================================================== -->
+  <section class="how-it-works-apple" id="how-it-works">
+    <div class="container">
+      <div class="text-center mb-5">
+        <span class="section-kicker">Simple by design</span>
+        <h2 class="section-title">How Linkly Works</h2>
+        <p class="section-subtitle">
+          Transform any lengthy address into a compact, intelligent link in three intuitive steps.
+        </p>
+      </div>
+
+      <div class="row g-4">
+        <!-- Step 1 -->
+        <div class="col-md-4">
+          <div class="step-card-apple">
+            <div class="step-badge-apple">01</div>
+            <h4>Paste & Configure</h4>
+            <p>
+              Paste any destination web address, campaign link, or product page. Optionally add a branded alias and expiry timeframe.
+            </p>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="col-md-4">
+          <div class="step-card-apple">
+            <div class="step-badge-apple">02</div>
+            <h4>Algorithmic Routing</h4>
+            <p>
+              Linkly generates a collision-free Base62 short identifier mapped to low-latency edge caches for instant worldwide lookup.
+            </p>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="col-md-4">
+          <div class="step-card-apple">
+            <div class="step-badge-apple">03</div>
+            <h4>Share & Measure</h4>
+            <p>
+              Distribute your concise short URL across channels and monitor real-time click volume, geographic telemetry, and visitor platforms.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Section: Core Features (Apple Bento Grid)
+       ======================================================================== -->
+  <section class="features-section-apple" id="features">
+    <div class="container">
+      <div class="text-center mb-5">
+        <span class="section-kicker">Engineered for performance</span>
+        <h2 class="section-title">Powerful capabilities. Zero clutter.</h2>
+        <p class="section-subtitle">
+          Every tool you need to brand links, understand audience behavior, and convert visitors at global scale.
+        </p>
+      </div>
+
+      <div class="row g-4">
+        <!-- Feature 1: Real-Time Analytics -->
+        <div class="col-lg-4 col-md-6">
+          <div class="feature-bento-card">
+            <div class="feature-icon-apple">
+              <i class="bi bi-bar-chart-line"></i>
+            </div>
+            <h3>Real-Time Telemetry</h3>
+            <p>
+              Gain instant visibility into who engages with your links, where they originate, and which channels convert.
+            </p>
+            <ul class="feature-list-apple">
+              <li><i class="bi bi-check2"></i> Live click counters & velocity telemetry</li>
+              <li><i class="bi bi-check2"></i> Country and city geolocation breakdown</li>
+              <li><i class="bi bi-check2"></i> Referrer domain categorization (Social, Search)</li>
+              <li><i class="bi bi-check2"></i> User-Agent analysis (OS, Browser, Device)</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Feature 2: High-Speed Base62 Engine -->
+        <div class="col-lg-4 col-md-6">
+          <div class="feature-bento-card">
+            <div class="feature-icon-apple">
+              <i class="bi bi-cpu"></i>
+            </div>
+            <h3>Algorithmic Engine</h3>
+            <p>
+              Built with high-throughput Base62 encoding and multi-region caching for sub-15ms redirection anywhere on earth.
+            </p>
+            <ul class="feature-list-apple">
+              <li><i class="bi bi-check2"></i> Instant collision-resistant alias hashing</li>
+              <li><i class="bi bi-check2"></i> HTTP 301/302 edge caching headers</li>
+              <li><i class="bi bi-check2"></i> Zero-latency asynchronous telemetry logging</li>
+              <li><i class="bi bi-check2"></i> Automatic malicious target URL sanitization</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Feature 3: Dynamic QR Codes -->
+        <div class="col-lg-4 col-md-12">
+          <div class="feature-bento-card">
+            <div class="feature-icon-apple">
+              <i class="bi bi-qr-code-scan"></i>
+            </div>
+            <h3>Dynamic QR Codes</h3>
+            <p>
+              Connect offline touchpoints with digital destinations using instant dynamic QR code generation.
+            </p>
+            <ul class="feature-list-apple">
+              <li><i class="bi bi-check2"></i> Automatic QR generation on link creation</li>
+              <li><i class="bi bi-check2"></i> High-resolution crisp vector PNG downloads</li>
+              <li><i class="bi bi-check2"></i> Ready for print, packaging, and digital displays</li>
+              <li><i class="bi bi-check2"></i> Synchronized with real-time scan analytics</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Feature 4: Custom Vanity Slugs -->
+        <div class="col-lg-4 col-md-6">
+          <div class="feature-bento-card">
+            <div class="feature-icon-apple">
+              <i class="bi bi-sliders2"></i>
+            </div>
+            <h3>Custom Vanity Slugs</h3>
+            <p>
+              Elevate brand credibility and click-through rates by choosing memorable custom slugs that audience recognizes.
+            </p>
+            <ul class="feature-list-apple">
+              <li><i class="bi bi-check2"></i> Personalized vanity alias generation</li>
+              <li><i class="bi bi-check2"></i> Dynamic destination updates anytime</li>
+              <li><i class="bi bi-check2"></i> Brand consistency across marketing funnels</li>
+              <li><i class="bi bi-check2"></i> Collision prevention safeguards</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Feature 5: Link Lifecycle Control -->
+        <div class="col-lg-4 col-md-6">
+          <div class="feature-bento-card">
+            <div class="feature-icon-apple">
+              <i class="bi bi-clock-history"></i>
+            </div>
+            <h3>Lifecycle Management</h3>
+            <p>
+              Take complete control of temporal campaigns with automated expiration dates and status switches.
+            </p>
+            <ul class="feature-list-apple">
+              <li><i class="bi bi-check2"></i> Time-bound expiration (24h, 7d, 30d)</li>
+              <li><i class="bi bi-check2"></i> One-click link pausing and deactivation</li>
+              <li><i class="bi bi-check2"></i> Graceful expired destination fallbacks</li>
+              <li><i class="bi bi-check2"></i> Audit logs for link modifications</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Feature 6: Cloud-Native Resilience & Privacy -->
+        <div class="col-lg-4 col-md-12">
+          <div class="feature-bento-card">
+            <div class="feature-icon-apple">
+              <i class="bi bi-shield-check"></i>
+            </div>
+            <h3>Privacy-By-Design Cloud</h3>
+            <p>
+              Production-grade architecture with container parity, Kubernetes autoscaling, and privacy-respecting telemetry.
+            </p>
+            <ul class="feature-list-apple">
+              <li><i class="bi bi-check2"></i> GDPR-friendly anonymized IP hashing</li>
+              <li><i class="bi bi-check2"></i> Multi-AZ Amazon RDS MySQL data resilience</li>
+              <li><i class="bi bi-check2"></i> Docker and Kubernetes self-healing pods</li>
+              <li><i class="bi bi-check2"></i> Native Prometheus metrics scraping</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Section: Analytics Interactive Preview (macOS / iPadOS Style)
+       ======================================================================== -->
+  <section class="analytics-section-apple" id="analytics-preview">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        
+        <!-- Left Side: Editorial Context -->
+        <div class="col-lg-5">
+          <span class="section-kicker">Live Telemetry</span>
+          <h2 class="section-title mb-3">Clarity into every click.</h2>
+          <p class="text-secondary mb-4">
+            Linkly captures visitor signals without degrading redirect performance. Monitor click velocity, top locations, and traffic channels as they happen.
+          </p>
+          
+          <div class="d-flex flex-column gap-3">
+            <div class="d-flex align-items-start gap-3">
+              <div class="p-2 rounded-3 bg-white text-dark fs-5 shadow-sm border">
+                <i class="bi bi-globe-americas"></i>
+              </div>
+              <div>
+                <h6 class="fw-bold mb-1">Global Geo-Intelligence</h6>
+                <p class="text-secondary small mb-0">Identify which continents and cities drive your highest engagement.</p>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-start gap-3">
+              <div class="p-2 rounded-3 bg-white text-dark fs-5 shadow-sm border">
+                <i class="bi bi-phone"></i>
+              </div>
+              <div>
+                <h6 class="fw-bold mb-1">Device & Platform Insights</h6>
+                <p class="text-secondary small mb-0">Optimize your creative assets for mobile, desktop, or tablet visitors.</p>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-start gap-3">
+              <div class="p-2 rounded-3 bg-white text-dark fs-5 shadow-sm border">
+                <i class="bi bi-shield-lock"></i>
+              </div>
+              <div>
+                <h6 class="fw-bold mb-1">Privacy-First Architecture</h6>
+                <p class="text-secondary small mb-0">Zero tracking cookies and anonymized IP masking protect end users.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: macOS / iPadOS Window Mockup -->
+        <div class="col-lg-7">
+          <div class="analytics-window-apple">
+            
+            <!-- Window Title Bar -->
+            <div class="window-header-apple">
+              <div class="window-traffic-lights">
+                <span class="traffic-light traffic-red"></span>
+                <span class="traffic-light traffic-yellow"></span>
+                <span class="traffic-light traffic-green"></span>
+              </div>
+              <div class="window-url-bar">
+                <i class="bi bi-lock-fill"></i> linkly.io/analytics/live-demo
+              </div>
+              <span class="live-indicator-pill">
+                <span class="live-pulse-dot"></span> Live
+              </span>
+            </div>
+
+            <!-- Window Body -->
+            <div class="window-body-apple">
+              
+              <!-- Segmented Time Period Selector -->
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div class="segmented-control-apple">
+                  <button type="button" class="segmented-btn active" data-period="live">Live</button>
+                  <button type="button" class="segmented-btn" data-period="24h">24h</button>
+                  <button type="button" class="segmented-btn" data-period="7d">7d</button>
+                  <button type="button" class="segmented-btn" data-period="30d">30d</button>
+                </div>
+                <span class="small text-secondary fw-medium">Updated 3s ago</span>
+              </div>
+
+              <!-- Top KPI Cards -->
+              <div class="row g-3 mb-4">
+                <div class="col-4">
+                  <div class="analytics-metric-apple">
+                    <div class="metric-title-apple">Total Clicks</div>
+                    <div class="metric-value-apple" id="metricTotalClicks">24,582</div>
+                    <span class="metric-delta-apple delta-positive">
+                      <i class="bi bi-arrow-up-right"></i> +18.4%
+                    </span>
+                  </div>
+                </div>
+
+                <div class="col-4">
+                  <div class="analytics-metric-apple">
+                    <div class="metric-title-apple">Unique Visitors</div>
+                    <div class="metric-value-apple" id="metricUniqueVisitors">19,104</div>
+                    <span class="metric-delta-apple delta-positive">
+                      <i class="bi bi-arrow-up-right"></i> +12.1%
+                    </span>
+                  </div>
+                </div>
+
+                <div class="col-4">
+                  <div class="analytics-metric-apple">
+                    <div class="metric-title-apple">Edge Latency</div>
+                    <div class="metric-value-apple" id="metricAvgLatency">9.4 ms</div>
+                    <span class="metric-delta-apple delta-neutral">
+                      <i class="bi bi-lightning-charge-fill"></i> CDN Edge
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Minimalist Click Trend Chart -->
+              <div class="chart-container-apple">
+                <div class="chart-header-apple">
+                  <span class="small fw-semibold text-dark">Click Velocity Over Time</span>
+                  <span class="small text-secondary">Hourly Volume</span>
+                </div>
+                <div class="chart-bars-apple">
+                  <div class="bar-col">
+                    <div class="bar-fill" style="height: 38%;" title="00:00 - 1,240 clicks"></div>
+                    <span class="bar-label">00:00</span>
+                  </div>
+                  <div class="bar-col">
+                    <div class="bar-fill" style="height: 25%;" title="04:00 - 820 clicks"></div>
+                    <span class="bar-label">04:00</span>
+                  </div>
+                  <div class="bar-col">
+                    <div class="bar-fill" style="height: 52%;" title="08:00 - 2,110 clicks"></div>
+                    <span class="bar-label">08:00</span>
+                  </div>
+                  <div class="bar-col">
+                    <div class="bar-fill" style="height: 85%;" title="12:00 - 4,890 clicks"></div>
+                    <span class="bar-label">12:00</span>
+                  </div>
+                  <div class="bar-col">
+                    <div class="bar-fill active" style="height: 96%;" title="16:00 - 5,640 clicks (Peak)"></div>
+                    <span class="bar-label">16:00</span>
+                  </div>
+                  <div class="bar-col">
+                    <div class="bar-fill" style="height: 72%;" title="20:00 - 3,920 clicks"></div>
+                    <span class="bar-label">20:00</span>
+                  </div>
+                  <div class="bar-col">
+                    <div class="bar-fill" style="height: 60%;" title="Now - 3,120 clicks"></div>
+                    <span class="bar-label">Now</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Top Traffic Regions -->
+              <div class="mt-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <span class="small fw-semibold text-dark text-uppercase letter-spacing-1">Top Geographies</span>
+                  <span class="small text-secondary">Share of traffic</span>
+                </div>
+
+                <div class="region-item-apple">
+                  <div class="region-header">
+                    <span><span class="me-1">&#127482;&#127480;</span> United States</span>
+                    <span class="fw-semibold">42% (10,324 clicks)</span>
+                  </div>
+                  <div class="progress-apple">
+                    <div class="progress-bar-apple" style="width: 42%;"></div>
+                  </div>
+                </div>
+
+                <div class="region-item-apple">
+                  <div class="region-header">
+                    <span><span class="me-1">&#127468;&#127463;</span> United Kingdom</span>
+                    <span class="fw-semibold">26% (6,391 clicks)</span>
+                  </div>
+                  <div class="progress-apple">
+                    <div class="progress-bar-apple" style="width: 26%;"></div>
+                  </div>
+                </div>
+
+                <div class="region-item-apple">
+                  <div class="region-header">
+                    <span><span class="me-1">&#127465;&#127466;</span> Germany &amp; European Union</span>
+                    <span class="fw-semibold">19% (4,670 clicks)</span>
+                  </div>
+                  <div class="progress-apple">
+                    <div class="progress-bar-apple" style="width: 19%;"></div>
+                  </div>
+                </div>
+
+                <div class="region-item-apple mb-0">
+                  <div class="region-header">
+                    <span><span class="me-1">&#127471;&#127477;</span> Japan &amp; Asia-Pacific</span>
+                    <span class="fw-semibold">13% (3,197 clicks)</span>
+                  </div>
+                  <div class="progress-apple">
+                    <div class="progress-bar-apple" style="width: 13%;"></div>
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Call To Action Section (Apple Inspired)
+       ======================================================================== -->
+  <section class="cta-section-apple" id="cta">
+    <div class="container">
+      <div class="cta-box-apple">
+        <h2>Shorten links. <br>Expand possibilities.</h2>
+        <p>
+          Join thousands of developers, creators, and modern teams using Linkly for instantaneous link shortening and telemetry.
+        </p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+          <button type="button" class="btn-apple-primary px-4 py-3 fs-6" data-bs-toggle="modal"
+            data-bs-target="#registerModal">
+            Create Free Account
+          </button>
+          <a href="#home" class="btn-apple-secondary px-4 py-3 fs-6">
+            Shorten a Link Now
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Apple-Style Premium Directory Footer
+       ======================================================================== -->
+  <footer class="footer-apple">
+    <div class="container">
+      <div class="row g-4 justify-content-between">
+        
+        <!-- Brand & Description Column -->
+        <div class="col-lg-4 col-md-6">
+          <a class="footer-brand-title" href="#home">
+            <span class="brand-icon-apple">
+              <i class="bi bi-link-45deg"></i>
+            </span>
+            <span>Linkly</span>
+          </a>
+          <p class="mb-3 text-secondary" style="max-width: 330px; font-size: 0.825rem; line-height: 1.6;">
+            A cloud-native URL shortener and telemetry platform built for performance, security, and enterprise scalability.
+          </p>
+          <div class="d-flex gap-2">
+            <a href="https://github.com/abhirajr-dev/cloud-url-shortener" target="_blank"
+              class="btn-apple-secondary p-2" title="GitHub" style="width: 34px; height: 34px;">
+              <i class="bi bi-github"></i>
+            </a>
+            <a href="#" class="btn-apple-secondary p-2" title="Twitter / X" style="width: 34px; height: 34px;">
+              <i class="bi bi-twitter-x"></i>
+            </a>
+            <a href="#" class="btn-apple-secondary p-2" title="LinkedIn" style="width: 34px; height: 34px;">
+              <i class="bi bi-linkedin"></i>
+            </a>
+            <a href="#" class="btn-apple-secondary p-2" title="Discord" style="width: 34px; height: 34px;">
+              <i class="bi bi-discord"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Product Column -->
+        <div class="col-6 col-lg-2 col-md-3">
+          <h5>Product</h5>
+          <ul class="footer-links-apple">
+            <li><a href="#home">URL Shortener</a></li>
+            <li><a href="#features">Vanity Aliases</a></li>
+            <li><a href="#analytics-preview">Telemetry Engine</a></li>
+            <li><a href="#features">Dynamic QR Codes</a></li>
+            <li><a href="#features">Link Lifecycle</a></li>
+          </ul>
+        </div>
+
+        <!-- Technology & DevOps Column -->
+        <div class="col-6 col-lg-2 col-md-3">
+          <h5>DevOps & Cloud</h5>
+          <ul class="footer-links-apple">
+            <li><a href="#">PHP 8.x &amp; Nginx</a></li>
+            <li><a href="#">Amazon RDS MySQL</a></li>
+            <li><a href="#">Docker &amp; Kubernetes</a></li>
+            <li><a href="#">Terraform &amp; Ansible</a></li>
+            <li><a href="#">Prometheus &amp; Grafana</a></li>
+          </ul>
+        </div>
+
+        <!-- Updates Column -->
+        <div class="col-lg-3 col-md-6">
+          <h5>Stay Updated</h5>
+          <p class="text-secondary mb-3" style="font-size: 0.8rem;">
+            Subscribe to get notified about updates, features, and platform releases.
+          </p>
+          <form onsubmit="event.preventDefault(); alert('Thank you for subscribing to Linkly updates!');">
+            <div class="d-flex gap-2">
+              <input type="email" class="apple-modal-input" placeholder="name@domain.com" required
+                style="padding: 7px 12px; font-size: 0.825rem;">
+              <button class="btn-apple-primary px-3" type="submit" style="font-size: 0.825rem;">
+                Join
+              </button>
+            </div>
+          </form>
+          <div class="mt-3 d-flex align-items-center gap-2">
+            <span class="hero-pill-dot"></span>
+            <span class="text-secondary small">All Systems Operational</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Fine Print Disclaimer -->
+      <div class="footer-disclaimer">
+        1. Sub-15ms redirection latency is measured across global CDN edge nodes and cached routing layers. Actual latency may vary depending on ISP routing and destination server performance. 2. Real-time telemetry is GDPR and privacy-compliant; visitor IP addresses are salted and anonymized before telemetry aggregation.
+      </div>
+
+      <!-- Bottom Bar -->
+      <div class="footer-bottom-apple">
+        <div>
+          Copyright &copy; 2026 Linkly Inc. All rights reserved. Built with modern Cloud DevOps.
+        </div>
+        <div class="footer-legal-links">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">Security</a>
+          <a href="#">System Status</a>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       Modal: Login (Apple Sheet Style)
+       ======================================================================== -->
+  <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content modal-content-apple">
+        <div class="modal-header modal-header-apple">
+          <h5 class="modal-title modal-title-apple" id="loginModalLabel">Sign in to Linkly</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body modal-body-apple">
+          <p class="text-secondary small mb-4">Enter your credentials to access your link dashboard and analytics.</p>
+          <form
+            onsubmit="event.preventDefault(); bootstrap.Modal.getInstance(document.getElementById('loginModal')).hide(); alert('Authentication notice: Backend login endpoint is configured for Phase 2 API integration.');">
+            <div class="mb-3">
+              <label for="loginEmail" class="apple-form-label">Email address</label>
+              <input type="email" class="apple-modal-input" id="loginEmail" placeholder="name@example.com" required>
+            </div>
+            <div class="mb-3">
+              <label for="loginPassword" class="apple-form-label">Password</label>
+              <input type="password" class="apple-modal-input" id="loginPassword" placeholder="••••••••" required>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <div class="form-check">
+                <input type="checkbox" class="form-check-input" id="rememberMe">
+                <label class="form-check-label small text-secondary" for="rememberMe">Remember me</label>
+              </div>
+              <a href="#" class="small text-secondary">Forgot password?</a>
+            </div>
+            <button type="submit" class="btn-apple-primary w-100 py-2 fs-6">Sign In</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Modal: Register (Apple Sheet Style)
+       ======================================================================== -->
+  <div class="modal fade" id="registerModal" tabindex="-1" aria-labelledby="registerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content modal-content-apple">
+        <div class="modal-header modal-header-apple">
+          <h5 class="modal-title modal-title-apple" id="registerModalLabel">Create your Linkly account</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body modal-body-apple">
+          <p class="text-secondary small mb-4">Start creating branded short URLs with advanced real-time telemetry.</p>
+          <form
+            onsubmit="event.preventDefault(); bootstrap.Modal.getInstance(document.getElementById('registerModal')).hide(); alert('Registration notice: User management endpoint is configured for Phase 2 API integration.');">
+            <div class="mb-3">
+              <label for="regName" class="apple-form-label">Full Name</label>
+              <input type="text" class="apple-modal-input" id="regName" placeholder="Alex Johnson" required>
+            </div>
+            <div class="mb-3">
+              <label for="regEmail" class="apple-form-label">Work Email</label>
+              <input type="email" class="apple-modal-input" id="regEmail" placeholder="name@company.com" required>
+            </div>
+            <div class="mb-3">
+              <label for="regPassword" class="apple-form-label">Password</label>
+              <input type="password" class="apple-modal-input" id="regPassword" placeholder="At least 8 characters" required>
+            </div>
+            <button type="submit" class="btn-apple-primary w-100 py-2 fs-6">Create Account</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Modal: Dynamic QR Code Preview (Apple Style)
+       ======================================================================== -->
+  <div class="modal fade" id="qrModal" tabindex="-1" aria-labelledby="qrModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content modal-content-apple text-center p-3">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h6 class="modal-title fw-bold w-100 text-dark" id="qrModalLabel">Dynamic QR Code</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body py-3">
+          <div class="p-3 bg-white rounded-3 d-inline-block mb-3 border shadow-sm">
+            <img src="" id="qrImage" alt="Linkly Dynamic QR Code" class="img-fluid" style="width: 200px; height: 200px;">
+          </div>
+          <p class="small text-secondary mb-3 text-break" id="qrModalTargetUrl"></p>
+          <a href="#" id="downloadQrBtn" download="linkly-qr.png" target="_blank"
+            class="btn-apple-secondary w-100 py-2">
+            <i class="bi bi-download me-1"></i> Download QR Image
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Apple Toast Notification Container -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer" style="z-index: 1090;"></div>
+
+  <!-- Bootstrap 5.3 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Application Script -->
+  <script src="js/main.js"></script>
+</body>
+
+</html>

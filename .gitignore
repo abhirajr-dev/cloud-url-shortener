@@ -56,3 +56,23 @@ ehthumbs.db
 # Logs & Database runtime
 *.log
 docker/mysql/data/
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Secrets
+.env
+.env.*
+!.env.example
+# Local database configuration and test files
+test-db.php
+# Local database credentials
+app/config/database.php
