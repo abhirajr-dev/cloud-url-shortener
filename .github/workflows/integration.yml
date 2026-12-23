@@ -1,4 +1,4 @@
-
+```yaml
 name: short.io Integration Tests
 
 on:
@@ -30,10 +30,11 @@ jobs:
           MYSQL_ROOT_PASSWORD=ci_main_root_password
           TEST_DB_PASSWORD=ci_test_password
           TEST_DB_ROOT_PASSWORD=ci_test_root_password
+          GRAFANA_ADMIN_PASSWORD=ci_grafana_admin_password
           EOF
 
       - name: Validate Docker Compose
-        run: docker compose config
+        run: docker compose config --quiet
 
       - name: Start Test Services
         run: docker compose up -d --build test-db php-test nginx-test
@@ -51,7 +52,7 @@ jobs:
 
       - name: Database Integration Tests
         run: |
-          docker compose run --rm --no-deps php \
+          docker compose exec -T php-test \
             php /var/www/html/tests/integration.php
 
       - name: HTTP URL Creation Test
@@ -90,3 +91,4 @@ jobs:
       - name: Cleanup
         if: always()
         run: docker compose down -v
+```
